@@ -1,0 +1,6 @@
+World city locations and alternate names are derived from the GeoNames geographical database.
+Source: https://www.geonames.org/ and https://download.geonames.org/export/dump/
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+The cities15000, countryInfo and admin1CodesASCII extracts are combined into a searchable index.
+Entries in Türkiye are omitted from this index because the application already includes a district catalogue.

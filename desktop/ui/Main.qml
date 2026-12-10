@@ -59,6 +59,7 @@ ApplicationWindow {
     property bool pairing: false
     property var effects: [qsTr("Steady"), qsTr("Candle"), qsTr("Fireplace"), qsTr("Prism"), qsTr("Effect 4"), qsTr("Effect 5"), qsTr("Effect 6"), qsTr("Effect 7"), qsTr("Effect 8"), qsTr("Sunrise"), qsTr("Sparkle"), qsTr("Opal"), qsTr("Glisten"), qsTr("Sunset"), qsTr("Underwater"), qsTr("Cosmos"), qsTr("Sunbeam"), qsTr("Enchant")]
     property var modeKeys: ["fixed", "sunrise", "sunset", "adhan", "imsak", "sun", "dhuhr", "asr", "maghrib", "isha"]
+    readonly property bool offerPrayer: studio.prayerPreference < 0 ? rules.some(r => modeKeys.indexOf(r.mode) >= 3) : studio.prayerPreference === 1
     property var modes: [qsTr("Fixed time"), qsTr("Sunrise"), qsTr("Sunset"), qsTr("Morning prayer"), qsTr("Imsak"), qsTr("Prayer calendar sunrise"), qsTr("Noon prayer"), qsTr("Afternoon prayer"), qsTr("Evening prayer"), qsTr("Night prayer")]
     function request(payload, callback) {
         let n = ++ticket;
@@ -268,6 +269,10 @@ ApplicationWindow {
                     {
                         g: "bluetooth",
                         s: qsTr("Devices")
+                    },
+                    {
+                        g: "settings-2",
+                        s: qsTr("Settings")
                     }
                 ]
                 delegate: Button {
@@ -352,7 +357,7 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             Label {
-                text: root.page === 0 ? qsTr("Light overview") : root.page === 1 ? qsTr("Routines") : qsTr("Devices")
+                text: root.page === 0 ? qsTr("Light overview") : root.page === 1 ? qsTr("Routines") : root.page === 2 ? qsTr("Devices") : qsTr("Settings")
                 color: "#302a36"
                 font.pixelSize: 30
                 font.weight: Font.DemiBold
@@ -414,6 +419,9 @@ ApplicationWindow {
                 host: root
             }
             DevicesPage {
+                host: root
+            }
+            SettingsPage {
                 host: root
             }
         }

@@ -14,6 +14,33 @@ Bridge::Bridge(QQmlEngine *engine) : QObject(engine), m_engine(engine) {
       QLocale::system().language() == QLocale::Turkish ? "tr" : "en";
   setLanguage(m_settings.value("language", initial).toString());
 }
+int Bridge::prayerPreference() const {
+  return m_settings.value("routines/showPrayer", -1).toInt();
+}
+void Bridge::setPrayerPreference(int preference) {
+  if ((preference != 0 && preference != 1) || preference == prayerPreference())
+    return;
+  m_settings.setValue("routines/showPrayer", preference);
+  emit prayerPreferenceChanged();
+}
+QVariantMap Bridge::homeLocation() const {
+  return m_settings.value("routines/homeLocation").toMap();
+}
+void Bridge::setHomeLocation(const QVariantMap &value) {
+  QVariantMap location;
+  if (!value.isEmpty()) {
+    const auto id = value.value("id").toString(),
+               label = value.value("label").toString();
+    if (id.isEmpty() || id.size() > 128 || label.isEmpty() ||
+        label.size() > 512)
+      return;
+    location = {{"id", id}, {"label", label}};
+  }
+  if (location == homeLocation())
+    return;
+  m_settings.setValue("routines/homeLocation", location);
+  emit homeLocationChanged();
+}
 void Bridge::setLanguage(const QString &value) {
   if ((value != "en" && value != "tr") || m_language == value)
     return;

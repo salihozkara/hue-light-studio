@@ -13,7 +13,13 @@ A desktop controller for Philips Hue Go over Bluetooth Low Energy. The Qt 6 Quic
 
 ## Routines
 
-Choose a fixed time, sunrise, sunset or a district prayer-calendar event. Each routine has its own weekdays, light action and closing policy. Skip a single occurrence or undo a skip before it starts. The morning-prayer option follows the selected Turkish calendar, using imsak during Ramadan and an hour before calendar sunrise otherwise. Solar times can be calculated locally. Prayer times require a first Diyanet calendar download and are cached by district. The sunset forecast uses Open-Meteo when reachable.
+A new installation offers fixed time, sunrise and sunset. Under **Settings**, enable **Prayer times** to add one more trigger. Selecting it reveals the individual prayer. An existing prayer routine remains available for editing even when the option is hidden. On the first upgrade, users with a prayer routine are offered the option automatically until they set their own preference.
+
+Choose a **Default location** for new routines or search for a city in an individual routine. Search works offline using Turkish districts and the GeoNames cities15000 catalogue. Fixed-time routines do not use a location. Changes to the default affect future routines only.
+
+Turkish districts use the Diyanet calendar. The Turkish morning-prayer trigger uses imsak during Ramadan and an hour before calendar sunrise otherwise. Elsewhere, prayer routines use the AlAdhan monthly calendar, with an explicit calculation method and Asr school. Fajr uses the provider's Fajr time. The provider receives the selected city coordinates and calculation settings when a month is first fetched. Validated calendars are cached locally. Published times are converted to the computer's time zone for scheduling. Sunrise is calculated locally; sunset uses Open-Meteo when available and a local solar calculation otherwise.
+
+Each routine has its own weekdays, light action and closing policy. Skip one occurrence or undo the skip before it starts.
 
 | Platform | Radio | Runs routines with the window closed |
 | --- | --- | --- |

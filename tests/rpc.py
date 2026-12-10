@@ -18,6 +18,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert missing.returncode != 0
     places = call("--rpc", {"op":"districts", "query":"cankaya"})
     assert places.returncode == 0 and any("Çankaya" in p["label"] for p in json.loads(places.stdout))
+    for term, city in [("Londra","geo:2643743"),("Tokyo","geo:1850147"),("Çankaya","ankara/cankaya")]:
+        response = call("--rpc", {"op":"locations", "query":term})
+        assert response.returncode == 0, response.stderr
+        results = json.loads(response.stdout)
+        assert len(results) <= 24 and city in [r["id"] for r in results], (term, results)
+    assert json.loads(call("--rpc", {"op":"locations","query":""}).stdout) == []
     plan = call("--plan", {"mode":"fixed","at":"23:30","days":32,"close":"after:45"})
     result = json.loads(plan.stdout)
     assert plan.returncode == 0 and result["wake"][0]["days"] == 32 and result["off"][0]["days"] == 64

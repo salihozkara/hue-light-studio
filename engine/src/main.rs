@@ -1,5 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod calendar;
+mod locations;
 mod plan;
 mod protocol;
 mod radio;
@@ -12,6 +13,7 @@ mod routines;
 mod routines;
 #[cfg(windows)]
 mod windows_ble;
+mod world_prayer;
 use anyhow::{Context, Result, bail, ensure};
 use protocol::{Command, State};
 use radio::Device;
@@ -144,7 +146,14 @@ fn rpc(v: Value) -> Result<Value> {
                 serde_json::from_value(v["command"].clone())?,
             ))?)
         }
-        "routines" => serde_json::to_value(routines::list()?)?,
+        "routines" => {
+            let mut rows = routines::list()?;
+            for row in &mut rows {
+                locations::identify(row);
+            }
+            serde_json::to_value(rows)?
+        }
+        "locations" => serde_json::to_value(locations::search(text("query")?))?,
         "save" => {
             routines::save(&serde_json::from_value(v["routine"].clone())?)?;
             Value::Null

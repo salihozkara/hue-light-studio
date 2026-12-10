@@ -65,10 +65,9 @@ fn solar_at(date: NaiveDate, latitude: f64, longitude: f64, rise: bool) -> Optio
         720. - 4. * longitude - eq + (if rise { -4. } else { 4. }) * c.acos().to_degrees();
     let utc = Utc.from_utc_datetime(&date.and_time(NaiveTime::MIN))
         + Duration::minutes(minutes.round() as i64);
-    let local = utc.with_timezone(&Local).naive_local();
-    Some(local + (date - local.date()))
+    Some(utc.with_timezone(&Local).naive_local())
 }
-fn download(url: &str) -> Result<String> {
+pub(crate) fn download(url: &str) -> Result<String> {
     #[cfg(windows)]
     let curl = std::path::PathBuf::from(
         std::env::var_os("SystemRoot").context("Windows system directory unavailable")?,
@@ -103,7 +102,7 @@ fn download(url: &str) -> Result<String> {
     );
     Ok(String::from_utf8(r.stdout)?)
 }
-fn district_id(url: &str) -> Result<&str> {
+pub(crate) fn district_id(url: &str) -> Result<&str> {
     static URL: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
             r"^https://namazvakitleri\.diyanet\.gov\.tr/tr-TR/([0-9]{1,6})/[a-z0-9-]{1,100}/?$",
@@ -219,10 +218,12 @@ pub fn starts(mode: &str, place: &str) -> Result<Vec<NaiveDateTime>> {
     let today = Local::now().date_naive();
     if solar(mode) {
         let (lat, lon) = coordinates(place)?;
-        let mut dates: BTreeMap<_, _> = (0..32)
+        let mut dates: BTreeMap<_, _> = (-2..34)
             .filter_map(|i| {
                 let d = today + Duration::days(i);
-                solar_at(d, lat, lon, mode == "sunrise").map(|v| (d, v))
+                solar_at(d, lat, lon, mode == "sunrise")
+                    .filter(|v| v.date() >= today && v.date() < today + Duration::days(32))
+                    .map(|v| (v.date(), v))
             })
             .collect();
         if mode == "sunset" {
@@ -246,6 +247,9 @@ pub fn starts(mode: &str, place: &str) -> Result<Vec<NaiveDateTime>> {
             }
         }
         return Ok(dates.into_values().collect());
+    }
+    if place.starts_with("aladhan:") {
+        return crate::world_prayer::starts(mode, place);
     }
     let id = district_id(place)?;
     let today = Utc::now()

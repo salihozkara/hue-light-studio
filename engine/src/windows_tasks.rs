@@ -1,4 +1,4 @@
-use crate::calendar::{DISTRICTS, MODES, solar};
+use crate::calendar::MODES;
 use crate::routine::Routine;
 use anyhow::{Context, Result, bail, ensure};
 use std::{io::Write, os::windows::process::CommandExt, process::Command};
@@ -101,20 +101,10 @@ pub fn save(r: &Routine) -> Result<()> {
         set("-At", &r.time);
         "Set"
     } else {
-        let place = if !r.district.is_empty() {
-            let d = DISTRICTS
-                .iter()
-                .find(|d| d.id == r.district)
-                .context("District not found")?;
-            set("-District", &d.id);
-            if solar(&r.mode) {
-                d.coords.clone()
-            } else {
-                format!("https://namazvakitleri.diyanet.gov.tr/tr-TR/{}", d.calendar)
-            }
-        } else {
-            r.place.clone()
-        };
+        let place = crate::locations::schedule_place(r)?;
+        if !r.district.is_empty() {
+            set("-District", &r.district);
+        }
         ensure!(!place.is_empty(), "Choose a district");
         set("-Place", &place);
         match r.mode.as_str() {

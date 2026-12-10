@@ -40,19 +40,7 @@ fn persist(s: &Store) -> Result<()> {
     crate::atomic_write(&path()?, &serde_json::to_vec_pretty(s)?)
 }
 fn schedule(rule: &Routine) -> Result<Vec<NaiveDateTime>> {
-    let place = if rule.mode == "fixed" || rule.district.is_empty() {
-        rule.place.clone()
-    } else {
-        let d = calendar::DISTRICTS
-            .iter()
-            .find(|d| d.id == rule.district)
-            .context("Choose a district")?;
-        if calendar::solar(&rule.mode) {
-            d.coords.clone()
-        } else {
-            format!("https://namazvakitleri.diyanet.gov.tr/tr-TR/{}", d.calendar)
-        }
-    };
+    let place = crate::locations::schedule_place(rule)?;
     let input = serde_json::from_value(
         serde_json::json!({"mode":rule.mode,"at":rule.time,"days":rule.days,"place":place,"skip":rule.skip,"close":rule.close}),
     )?;

@@ -70,7 +70,9 @@ ScrollView {
                                 color: "#352e3b"
                             }
                             Label {
-                                text: host.modes[host.modeKeys.indexOf(tile.modelData.mode)] + "  ·  " + view.weekdays(tile.modelData.days)
+                                Layout.fillWidth: true
+                                wrapMode: Text.Wrap
+                                text: [host.modes[host.modeKeys.indexOf(tile.modelData.mode)], view.weekdays(tile.modelData.days), tile.modelData.mode === "fixed" ? "" : tile.modelData.hint].filter(Boolean).join("  ·  ")
                                 color: "#736a74"
                                 font.pixelSize: 13
                             }

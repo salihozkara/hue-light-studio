@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(HueLightStudio VERSION 0.1.0 LANGUAGES CXX)
+project(HueLightStudio VERSION 0.2.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Quick QuickControls2 LinguistTools Svg)
@@ -20,7 +20,7 @@ set(engine_file "${engine_root}/release/lumen-engine${CMAKE_EXECUTABLE_SUFFIX}")
 file(GLOB_RECURSE engine_sources CONFIGURE_DEPENDS engine/src/*.rs engine/platform/*.ps1)
 add_custom_command(OUTPUT "${engine_file}"
     COMMAND "${CARGO}" build --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml" --release --locked --target-dir "${engine_root}"
-    DEPENDS ${engine_sources} engine/Cargo.toml Cargo.toml Cargo.lock data/districts.json VERBATIM)
+    DEPENDS ${engine_sources} engine/Cargo.toml Cargo.toml Cargo.lock data/districts.json data/world-cities.tsv VERBATIM)
 add_custom_target(studio-engine ALL DEPENDS "${engine_file}")
 add_dependencies(hue-light-studio studio-engine)
 add_custom_target(install-engine ALL COMMAND ${CMAKE_COMMAND} -E copy_if_different "${engine_file}" "$<TARGET_FILE_DIR:hue-light-studio>" DEPENDS hue-light-studio studio-engine VERBATIM)
