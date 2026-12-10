@@ -23,5 +23,6 @@ private:
   QQmlEngine *m_engine;
   QSettings m_settings;
   QTranslator m_translator;
+  QTranslator m_controls;
   QString m_language;
 };

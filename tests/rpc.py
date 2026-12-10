@@ -24,3 +24,32 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result["off"][0]["at"].endswith("T00:15:00")
     invalid = call("--plan", {"mode":"fixed","at":"23:30","days":0,"close":"manual"})
     assert invalid.returncode != 0
+
+    if sys.platform in ("darwin", "linux"):
+        # Preload only this temporary store. No login agent or system timer is registered.
+        from datetime import date, timedelta
+        tomorrow = date.today() + timedelta(days=1)
+        first = f"{tomorrow}T23:30:00"
+        rule = dict(id="fixture", name="Reading", enabled=True, mode="fixed", place="",
+                    district="", hint="", time="23:30", days=127, close="after:45",
+                    light="brightness", value=60, next=None, skip=None)
+        store = Path(tmp) / "routines.json"
+        store.write_text(json.dumps({"entries":[{"rule":rule, "starts":[first],
+                         "pending_off":None,"refreshed":str(date.today())}]}))
+        def current():
+            response = call("--rpc", {"op":"routines"})
+            assert response.returncode == 0, response.stderr
+            return json.loads(response.stdout)[0]
+        def change(action, expected=None):
+            return call("--rpc", {"op":"routineAction","id":"fixture",
+                             "action":action,"expected":expected})
+        assert current()["next"] == first[:16]
+        assert change("Skip", "2000-01-01T00:00").returncode != 0
+        assert change("Skip", first[:16]).returncode == 0
+        assert current()["skip"] == first[:16]
+        assert change("UndoSkip", first[:16]).returncode == 0
+        assert current()["skip"] is None
+        assert change("Disable").returncode == 0 and current()["next"] is None
+        assert change("Enable").returncode == 0 and current()["next"] is not None
+        assert change("Delete").returncode == 0
+        assert json.loads(call("--rpc", {"op":"routines"}).stdout) == []

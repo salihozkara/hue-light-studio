@@ -81,13 +81,13 @@ ScrollView {
                         }
                         StudioButton {
                             text: qsTr("Connect")
-                            enabled: !host.pairing
+                            enabled: !host.pairing && !host.sending
                             onClicked: host.choose(modelData, false)
                         }
                         StudioButton {
                             text: qsTr("Pair")
                             kind: "primary"
-                            enabled: !host.pairing
+                            enabled: !host.pairing && !host.sending
                             onClicked: host.choose(modelData, true)
                         }
                     }

@@ -78,7 +78,7 @@ ScrollView {
                     color: "#fff9f2"
                 }
                 Label {
-                    text: qsTr("Bluetooth Low Energy")
+                    text: host.sending ? qsTr("Updating light…") : qsTr("Bluetooth Low Energy")
                     color: "#cdbecb"
                     font.pixelSize: 14
                 }

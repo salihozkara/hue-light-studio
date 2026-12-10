@@ -19,7 +19,31 @@ ApplicationWindow {
     font.pixelSize: 14
     property int page: 0
     property var lamp: null
-    property var state: null
+    property var reported: null
+    property var inFlight: null
+    readonly property var state: preview(reported, inFlight, queued)
+    function preview(confirmed, current, pending) {
+        if (!confirmed)
+            return null;
+        let value = Object.assign({}, confirmed);
+        for (let command of (current ? [current] : []).concat(pending)) {
+            if ("power" in command)
+                value.on = command.power;
+            if ("level" in command) {
+                value.on = command.level > 0;
+                if (value.on)
+                    value.brightness = command.level;
+            }
+            if ("kelvin" in command)
+                value.kelvin = command.kelvin;
+            if ("effect" in command) {
+                value.effect = command.effect[0];
+                if (command.effect[1] !== null)
+                    value.speed = command.effect[1];
+            }
+        }
+        return value;
+    }
     property var rules: []
     property var found: []
     property var calls: ({})
@@ -56,7 +80,7 @@ ApplicationWindow {
             syncing = false;
             if (!sending && queued.length === 0 && version === lastRead) {
                 if (ok) {
-                    state = result;
+                    reported = result;
                     problem = "";
                 } else
                     issue(qsTr("Could not read the light. Check that it is powered and within range."), msg);
@@ -66,6 +90,8 @@ ApplicationWindow {
     }
     property int lastRead: 0
     function send(cmd) {
+        if (pairing || !lamp)
+            return;
         lastRead = -1;
         let key = Object.keys(cmd)[0];
         let pending = queued.filter(x => Object.keys(x)[0] !== key);
@@ -78,15 +104,18 @@ ApplicationWindow {
             return;
         let pending = queued.slice();
         let cmd = pending.shift();
+        inFlight = cmd;
         queued = pending;
         sending = true;
         request({
             op: "control",
+            deviceId: lamp.id,
             command: cmd
         }, function (ok, result, msg) {
             sending = false;
+            inFlight = null;
             if (ok) {
-                state = result;
+                reported = result;
                 problem = "";
             } else {
                 issue(qsTr("The light could not confirm the change."), msg);
@@ -163,8 +192,9 @@ ApplicationWindow {
         });
     }
     function choose(d, pair) {
-        if (pairing)
+        if (pairing || sending)
             return;
+        lastRead = -1;
         pairing = true;
         request({
             op: pair ? "pair" : "select",
@@ -173,7 +203,7 @@ ApplicationWindow {
             pairing = false;
             if (ok) {
                 lamp = d;
-                state = result;
+                reported = result;
                 problem = "";
                 page = 0;
             } else

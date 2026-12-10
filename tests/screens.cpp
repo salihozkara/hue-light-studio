@@ -17,6 +17,7 @@ public:
   QQmlApplicationEngine *engine = nullptr;
   QTranslator translator;
   QString locale = "en";
+  bool rejectWrite = false;
   QString language() const { return locale; }
   void setLanguage(const QString &v) {
     if (v == locale)
@@ -55,8 +56,10 @@ public:
                            {"speed", 50}};
     else if (op == "districts" || op == "scan")
       result = QVariantList{};
-    QTimer::singleShot(0, this, [this, ticket, result] {
-      emit reply(ticket, true, result, {});
+    bool ok = op != "control" || !rejectWrite;
+    QTimer::singleShot(0, this, [this, ticket, result, ok] {
+      emit reply(ticket, ok, result,
+                 ok ? QString() : QStringLiteral("test write rejected"));
     });
   }
 signals:
@@ -114,7 +117,21 @@ int main(int argc, char **argv) {
     fixture.setLanguage("en");
     if (!label(window, "Scan nearby"))
       qFatal("Return to English failed");
-    app.exit(0);
+    // The visible control changes immediately, then reverts on a rejected GATT
+    // write.
+    window->setProperty("page", 0);
+    fixture.rejectWrite = true;
+    QMetaObject::invokeMethod(
+        window, "send",
+        Q_ARG(QVariant, QVariant(QVariantMap{{"power", false}})));
+    if (!label(window, "Turn on"))
+      qFatal("Power preview is not immediate");
+    QTimer::singleShot(80, &app, [&] {
+      if (!label(window, "Turn off") ||
+          window->property("problem").toString().isEmpty())
+        qFatal("Rejected write did not restore confirmed power");
+      app.exit(0);
+    });
   });
   return app.exec();
 }

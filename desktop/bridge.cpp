@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLibraryInfo>
 #include <QLocale>
 #include <QProcess>
 #include <QTimer>
@@ -16,11 +17,19 @@ Bridge::Bridge(QQmlEngine *engine) : QObject(engine), m_engine(engine) {
 void Bridge::setLanguage(const QString &value) {
   if ((value != "en" && value != "tr") || m_language == value)
     return;
-  if (m_language == "tr")
+  if (m_language == "tr") {
     QCoreApplication::removeTranslator(&m_translator);
+    QCoreApplication::removeTranslator(&m_controls);
+  }
   if (value == "tr") {
     if (!m_translator.load(":/translations/studio_tr.qm"))
       return;
+    const auto translations =
+        QLibraryInfo::path(QLibraryInfo::TranslationsPath);
+    if (m_controls.load("qt_tr", translations) ||
+        m_controls.load("qt_tr", QCoreApplication::applicationDirPath() +
+                                     "/translations"))
+      QCoreApplication::installTranslator(&m_controls);
     QCoreApplication::installTranslator(&m_translator);
   }
   m_language = value;

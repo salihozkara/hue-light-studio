@@ -136,7 +136,14 @@ fn rpc(v: Value) -> Result<Value> {
             snapshot(&s)
         }
         "status" => snapshot(&apply(Command::Read)?),
-        "control" => snapshot(&apply(serde_json::from_value(v["command"].clone())?)?),
+        "control" => {
+            let d = device()?;
+            ensure!(text("deviceId")? == d.id, "Selected light changed");
+            snapshot(&runtime()?.block_on(radio::apply(
+                &d,
+                serde_json::from_value(v["command"].clone())?,
+            ))?)
+        }
         "routines" => serde_json::to_value(routines::list()?)?,
         "save" => {
             routines::save(&serde_json::from_value(v["routine"].clone())?)?;
