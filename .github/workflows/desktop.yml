@@ -1,0 +1,37 @@
+name: Desktop
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, arch: win64_msvc2022_64, host: windows}
+          - {os: macos-15, arch: clang_64, host: mac}
+          - {os: ubuntu-24.04, arch: linux_gcc_64, host: linux}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libgl1-mesa-dev libxkbcommon-dev libegl1-mesa-dev libxcb-cursor0 ninja-build
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: ${{ matrix.arch }}
+          host: ${{ matrix.host }}
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Check Rust
+        run: |
+          cargo fmt --all --check
+          cargo test --release --locked
+      - name: Build desktop and engine
+        run: |
+          cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+      - name: Exercise the screens and command contract
+        run: ctest --test-dir build --output-on-failure

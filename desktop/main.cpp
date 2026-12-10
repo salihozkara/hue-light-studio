@@ -1,0 +1,25 @@
+#include "bridge.h"
+#include <QGuiApplication>
+#include <QIcon>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+int main(int argc, char **argv) {
+  QGuiApplication app(argc, argv);
+  QCoreApplication::setOrganizationName("Hue Light Studio");
+  QCoreApplication::setApplicationName("Hue Light Studio");
+  if (qEnvironmentVariableIsSet("HUE_STUDIO_SETTINGS_DIR")) {
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
+                       qEnvironmentVariable("HUE_STUDIO_SETTINGS_DIR"));
+  }
+  app.setWindowIcon(QIcon(":/studio/mark.svg"));
+  QQuickStyle::setStyle("Basic");
+  QQmlApplicationEngine engine;
+  Bridge bridge(&engine);
+  engine.rootContext()->setContextProperty("studio", &bridge);
+  engine.load(QUrl("qrc:/studio/Main.qml"));
+  if (engine.rootObjects().isEmpty())
+    return 1;
+  return app.exec();
+}

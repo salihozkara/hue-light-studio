@@ -1,0 +1,8 @@
+/build*/
+/target/
+/out/
+/dist/
+*.user
+*.log
+*.key
+.DS_Store
