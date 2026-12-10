@@ -1,0 +1,18 @@
+param([string]$Build = 'build', [string]$Output = 'dist')
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('hue-light-studio-' + [guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $stage
+Copy-Item -LiteralPath (Join-Path $Build 'Hue Light Studio.exe'),(Join-Path $Build 'lumen-engine.exe') -Destination $stage
+Copy-Item -LiteralPath (Join-Path $root 'licenses') -Destination $stage -Recurse
+Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $stage
+$exe = Join-Path $stage 'Hue Light Studio.exe'
+windeployqt --release --compiler-runtime --qmldir (Join-Path $root 'desktop/ui') --translations en,tr $exe
+if ($LASTEXITCODE) { throw 'Qt deployment failed' }
+$null = New-Item -ItemType Directory -Force -Path $Output
+$archive = Join-Path (Resolve-Path $Output) 'Hue-Light-Studio-Windows-x64.zip'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$temp = $archive + '.' + [guid]::NewGuid().ToString('N')
+[IO.Compression.ZipFile]::CreateFromDirectory($stage,$temp)
+Move-Item -Force -LiteralPath $temp -Destination $archive
+Write-Output $archive

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hue Light Studio
+Comment=Control Bluetooth lighting and schedules
+Exec=/usr/lib/hue-light-studio/hue-light-studio
+Icon=hue-light-studio
+Terminal=false
+Categories=Utility;

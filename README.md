@@ -27,7 +27,7 @@ The Windows edition reads the existing Hue Go device and owned tasks. Opening th
 
 ## Build and test
 
-Install Qt 6.8 with Quick, Quick Controls, SVG and Linguist Tools, plus CMake, Ninja, stable Rust and a C++17 toolchain compatible with Qt. On Linux, install the BlueZ/D-Bus development libraries and pkg-config. Add Qt and Cargo to PATH and set CMAKE_PREFIX_PATH to the Qt kit if CMake cannot locate it.
+Install Qt 6.4 or later with Quick, Quick Controls, SVG and Linguist Tools, plus CMake, Ninja, stable Rust and a C++17 toolchain compatible with Qt. On Linux, install the BlueZ/D-Bus development libraries and pkg-config. Add Qt and Cargo to PATH and set CMAKE_PREFIX_PATH to the Qt kit if CMake cannot locate it.
 
 ```sh
 cargo test --release --locked
@@ -36,6 +36,8 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 cmake --install build --prefix out
 ```
+
+Windows, macOS and Ubuntu 24.04 packages are produced by the Desktop workflow. Download the artifact for your operating system. On macOS the development bundle is ad-hoc signed and has not been notarized.
 
 The GUI and its companion `lumen-engine` must stay together. CMake installs both. Use Qt's deployment tools when distributing outside a development kit. The GUI tests use a fixture. Physical Bluetooth testing is separate.
 
