@@ -1,5 +1,9 @@
 name: Desktop
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,6 +14,7 @@ jobs:
         include:
           - {os: windows-2022, arch: win64_msvc2022_64, host: windows}
           - {os: macos-15, arch: clang_64, host: mac}
+          - {os: macos-15-intel, arch: clang_64, host: mac}
           - {os: ubuntu-24.04, arch: linux_gcc_64, host: linux}
     runs-on: ${{ matrix.os }}
     steps:
@@ -40,7 +45,8 @@ jobs:
       - name: Package Windows
         if: runner.os == 'Windows'
         run: |
-          ./packaging/windows.ps1
+          ./packaging/windows.ps1 -Installer
+          ./tests/contract/setup.ps1 -Package ./dist/Hue-Light-Studio-Windows-x64-Setup.exe
           ./tests/contract/upgrade.ps1 -Package ./dist/Hue-Light-Studio-Windows-x64.zip
       - name: Package macOS
         if: runner.os == 'macOS'
@@ -49,9 +55,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sh packaging/linux.sh
-          stage=$(mktemp -d)
-          dpkg-deb -x dist/*.deb "$stage"
-          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$stage/usr/lib/hue-light-studio/hue-light-studio" --smoke-test
+          sudo apt-get install -y ./dist/*.deb
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/hue-light-studio/hue-light-studio --smoke-test
       - uses: actions/upload-artifact@v4
         with:
           name: hue-light-studio-${{ runner.os }}-${{ runner.arch }}

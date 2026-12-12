@@ -11,6 +11,12 @@ Use a separate build tree and temporary profiles. The automated tests never pair
 - `task-targets` uses synthetic Windows task objects. `app-start` loads the embedded screens and reads an empty profile through the engine.
 - `tests/contract/upgrade.ps1` rehearses a managed install, replacement and restore using the Windows package. Use a unique temporary location with enough space for multiple copies.
 
+## Package checks in the Desktop workflow
+
+- Windows runs the per-user installer in a temporary directory on a clean hosted runner. `tests/contract/setup.ps1` verifies the Start menu shortcut, installation record and startup without a Qt kit on PATH. It runs the uninstaller and checks that a file created after installation survives.
+- Apple silicon and Intel builds create separate disk images. Each runner verifies the image, mounts it read-only, checks the Applications link and bundle signature, and starts the app from the image.
+- Ubuntu installs the DEB with APT and starts the installed executable.
+
 ## Before distributing
 
 1. Run all tests on Windows, macOS and Linux. Confirm the installed GUI starts without development libraries on PATH. Check the version in `engine/Cargo.toml`, the package labels and the displayed bundle version.

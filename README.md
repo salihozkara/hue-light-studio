@@ -44,7 +44,20 @@ Routines require an active user session, Bluetooth access and a reachable lamp. 
 
 The Windows edition reads the existing Hue Go device and owned tasks. Opening the app does not re-register tasks. Saving a routine binds its Windows actions to the new engine. Live device choices, calendar caches and routine records belong in the user profile.
 
-## Installing and updating on Windows
+## Install
+
+Choose your platform under **Releases** on GitHub. The prerelease packages are unsigned on Windows and ad-hoc signed without Apple notarization on macOS. The operating system may display a warning. Check your download against `SHA256SUMS.txt` before installation.
+
+| Platform | Package | Installation |
+| --- | --- | --- |
+| Windows 11 x64 | `Hue-Light-Studio-Windows-x64-Setup.exe` | Close the app, run Setup and launch Hue Light Studio from Start. Setup installs for the current user and includes the C++ runtime. |
+| macOS on Apple silicon | `Hue-Light-Studio-macOS-arm64.dmg` | Open the disk image, drag Hue Light Studio to Applications and eject the image. |
+| macOS on Intel | `Hue-Light-Studio-macOS-x86_64.dmg` | Drag Hue Light Studio to Applications and eject the image. |
+| Ubuntu 24.04 amd64 | `Hue-Light-Studio-Ubuntu-24.04-amd64.deb` | Run `sudo apt install ./Hue-Light-Studio-Ubuntu-24.04-amd64.deb` in the download directory. |
+
+Run the app from its installed location before saving routines. Installing a package does not move an existing schedule. Check which installation owns your routines before removing an older copy. Windows Setup adds an entry in **Settings → Apps → Installed apps** and leaves user preferences and pairings in place on removal.
+
+### Portable Windows bundle and managed upgrades
 
 The portable ZIP contains the app and its companion engine. For a stable task path, download the ZIP and the installer script from the same trusted Windows artifact. Close the app and run the script from the download directory. Pick a dedicated destination. Use the same destination for future updates.
 
@@ -68,7 +81,7 @@ ctest --test-dir build --output-on-failure
 cmake --install build --prefix out
 ```
 
-Windows, macOS and Ubuntu 24.04 packages are produced by the Desktop workflow. Download the artifact for your operating system. On macOS the development bundle is ad-hoc signed and has not been notarized.
+The Desktop workflow builds packages for all four targets. With a release build in `build`, run `./packaging/windows.ps1 -Installer` with MSVC x64 and NSIS 3, `sh packaging/macos.sh` on a Mac or `sh packaging/linux.sh` on Ubuntu. Packages are written to `dist`. Omit `-Installer` for just the Windows ZIP and managed upgrade script.
 
 The GUI and its companion `lumen-engine` must stay together. CMake installs both. Use Qt's deployment tools when distributing outside a development kit. The GUI tests use a fixture. Physical Bluetooth testing is separate.
 
