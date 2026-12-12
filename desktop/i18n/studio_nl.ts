@@ -20,12 +20,24 @@
         <translation>Zoek in de buurt</translation>
     </message>
     <message>
-        <source>Nearby lights</source>
-        <translation>Lampen in de buurt</translation>
+        <source>Saved lights</source>
+        <translation>Opgeslagen lampen</translation>
+    </message>
+    <message>
+        <source>Routines use the selected light.</source>
+        <translation>Routines gebruiken de geselecteerde lamp.</translation>
     </message>
     <message>
         <source>Connect</source>
         <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>Remove from this list</source>
+        <translation>Uit lijst verwijderen</translation>
+    </message>
+    <message>
+        <source>Nearby lights</source>
+        <translation>Lampen in de buurt</translation>
     </message>
     <message>
         <source>Pair</source>
@@ -97,10 +109,6 @@
     <message>
         <source>Add your light</source>
         <translation>Lamp toevoegen</translation>
-    </message>
-    <message>
-        <source>Updating light…</source>
-        <translation>Lamp bijwerken…</translation>
     </message>
     <message>
         <source>Bluetooth Low Energy</source>
@@ -188,6 +196,34 @@
 </context>
 <context>
     <name>Main</name>
+    <message>
+        <source>Could not read the selected device.</source>
+        <translation>Kan het geselecteerde apparaat niet uitlezen.</translation>
+    </message>
+    <message>
+        <source>No lights found. Open discovery in the Hue app and scan again.</source>
+        <translation>Geen lampen gevonden. Maak de lamp vindbaar in de Hue-app en zoek opnieuw.</translation>
+    </message>
+    <message>
+        <source>Bluetooth scan failed.</source>
+        <translation>Zoeken via Bluetooth mislukt.</translation>
+    </message>
+    <message>
+        <source>Could not connect. Check the system Bluetooth pairing.</source>
+        <translation>Kan geen verbinding maken. Controleer de Bluetooth-koppeling in de systeeminstellingen.</translation>
+    </message>
+    <message>
+        <source>Could not load routines.</source>
+        <translation>Kan de routines niet laden.</translation>
+    </message>
+    <message>
+        <source>Could not update the routine.</source>
+        <translation>Kan de routine niet bijwerken.</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Sluiten</translation>
+    </message>
     <message>
         <source>Steady</source>
         <translation>Constant licht</translation>
@@ -301,30 +337,6 @@
         <translation>De lamp kon de wijziging niet bevestigen.</translation>
     </message>
     <message>
-        <source>Could not load routines.</source>
-        <translation>Kan de routines niet laden.</translation>
-    </message>
-    <message>
-        <source>Could not update the routine.</source>
-        <translation>Kan de routine niet bijwerken.</translation>
-    </message>
-    <message>
-        <source>Could not read the selected device.</source>
-        <translation>Kan het geselecteerde apparaat niet uitlezen.</translation>
-    </message>
-    <message>
-        <source>No lights found. Open discovery in the Hue app and scan again.</source>
-        <translation>Geen lampen gevonden. Maak de lamp vindbaar in de Hue-app en zoek opnieuw.</translation>
-    </message>
-    <message>
-        <source>Bluetooth scan failed.</source>
-        <translation>Zoeken via Bluetooth mislukt.</translation>
-    </message>
-    <message>
-        <source>Could not connect. Check the system Bluetooth pairing.</source>
-        <translation>Kan geen verbinding maken. Controleer de Bluetooth-koppeling in de systeeminstellingen.</translation>
-    </message>
-    <message>
         <source>Light</source>
         <translation>Lamp</translation>
     </message>
@@ -349,6 +361,22 @@
         <translation>Lampbediening</translation>
     </message>
     <message>
+        <source>Hide in system tray</source>
+        <translation>Naar systeemvak minimaliseren</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>Aanzetten</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Uitzetten</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Afsluiten</translation>
+    </message>
+    <message>
         <source>Refresh light status</source>
         <translation>Lampstatus vernieuwen</translation>
     </message>
@@ -360,13 +388,17 @@
         <source>Details</source>
         <translation>Details</translation>
     </message>
-    <message>
-        <source>Dismiss</source>
-        <translation>Sluiten</translation>
-    </message>
 </context>
 <context>
     <name>RoutineEditor</name>
+    <message>
+        <source>Turn off</source>
+        <translation>Uitzetten</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
     <message>
         <source>Edit routine</source>
         <translation>Routine bewerken</translation>
@@ -488,10 +520,6 @@
         <translation>Effect</translation>
     </message>
     <message>
-        <source>Turn off</source>
-        <translation>Uitzetten</translation>
-    </message>
-    <message>
         <source>Manually</source>
         <translation>Handmatig</translation>
     </message>
@@ -504,10 +532,6 @@
         <translation>Op een vaste tijd</translation>
     </message>
     <message>
-        <source>Cancel</source>
-        <translation>Annuleren</translation>
-    </message>
-    <message>
         <source>Save routine</source>
         <translation>Routine opslaan</translation>
     </message>
@@ -515,12 +539,40 @@
 <context>
     <name>RoutinesPage</name>
     <message>
-        <source>Cancel</source>
-        <translation>Annuleren</translation>
+        <source>Next start</source>
+        <translation>Volgende start</translation>
     </message>
     <message>
         <source>Every day</source>
         <translation>Elke dag</translation>
+    </message>
+    <message>
+        <source>A scheduled program is missing</source>
+        <translation>Gepland programma ontbreekt</translation>
+    </message>
+    <message>
+        <source>Uses another installation</source>
+        <translation>Gebruikt een andere installatie</translation>
+    </message>
+    <message>
+        <source>Check the scheduled task</source>
+        <translation>Controleer de geplande taak</translation>
+    </message>
+    <message>
+        <source>Light confirmed</source>
+        <translation>Lichtinstelling bevestigd</translation>
+    </message>
+    <message>
+        <source>Transition started</source>
+        <translation>Overgang gestart</translation>
+    </message>
+    <message>
+        <source>Start failed</source>
+        <translation>Inschakelen mislukt</translation>
+    </message>
+    <message>
+        <source>Not confirmed</source>
+        <translation>Niet bevestigd</translation>
     </message>
     <message>
         <source>Brighten over %1 min</source>
@@ -551,10 +603,6 @@
         <translation>Routine inschakelen</translation>
     </message>
     <message>
-        <source>Next start</source>
-        <translation>Volgende start</translation>
-    </message>
-    <message>
         <source>Edit</source>
         <translation>Bewerken</translation>
     </message>
@@ -574,9 +622,48 @@
         <source>Delete routine?</source>
         <translation>Routine verwijderen?</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuleren</translation>
+    </message>
+</context>
+<context>
+    <name>SceneBar</name>
+    <message>
+        <source>Remove scene</source>
+        <translation>Scène verwijderen</translation>
+    </message>
+    <message>
+        <source>Save scene</source>
+        <translation>Scène opslaan</translation>
+    </message>
+    <message>
+        <source>Scene name</source>
+        <translation>Scènenaam</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
+    <message>
+        <source>Routine times and weekdays use this computer’s time zone.</source>
+        <translation>De tijden en weekdagen van routines volgen de tijdzone van deze computer.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Weergave</translation>
+    </message>
+    <message>
+        <source>Light theme</source>
+        <translation>Licht</translation>
+    </message>
+    <message>
+        <source>Dark theme</source>
+        <translation>Donker</translation>
+    </message>
+    <message>
+        <source>System theme</source>
+        <translation>Systeem</translation>
+    </message>
     <message>
         <source>Prayer times</source>
         <translation>Gebedstijden</translation>
@@ -602,8 +689,47 @@
         <translation>Nieuwe routines voor zonsopkomst, zonsondergang en gebeden gebruiken deze locatie. Je kunt voor elke routine een andere stad kiezen.</translation>
     </message>
     <message>
-        <source>Routine times and weekdays use this computer’s time zone.</source>
-        <translation>De tijden en weekdagen van routines volgen de tijdzone van deze computer.</translation>
+        <source>Settings file</source>
+        <translation>Instellingenbestand</translation>
+    </message>
+    <message>
+        <source>Import replaces your theme, scenes, default location and prayer preference. Lights and routines stay unchanged.</source>
+        <translation>Importeren vervangt je thema, scènes, standaardlocatie en voorkeur voor gebedstijden. Lampen en routines blijven behouden.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exporteren</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importeren</translation>
+    </message>
+    <message>
+        <source>Check the settings file</source>
+        <translation>Controleer het instellingenbestand</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gereed</translation>
+    </message>
+</context>
+<context>
+    <name>WeeklyPlan</name>
+    <message>
+        <source>Next 7 days</source>
+        <translation>Komende 7 dagen</translation>
+    </message>
+    <message>
+        <source>Could not calculate times</source>
+        <translation>Tijden berekenen mislukt</translation>
+    </message>
+    <message>
+        <source>No starts this week</source>
+        <translation>Geen start deze week</translation>
+    </message>
+    <message>
+        <source>Overlaps with %1</source>
+        <translation>Overlapt met %1</translation>
     </message>
 </context>
 </TS>

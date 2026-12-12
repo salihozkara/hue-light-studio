@@ -20,12 +20,24 @@
         <translation>Buscar por perto</translation>
     </message>
     <message>
-        <source>Nearby lights</source>
-        <translation>Lâmpadas próximas</translation>
+        <source>Saved lights</source>
+        <translation>Lâmpadas salvas</translation>
+    </message>
+    <message>
+        <source>Routines use the selected light.</source>
+        <translation>As rotinas usam a lâmpada selecionada.</translation>
     </message>
     <message>
         <source>Connect</source>
         <translation>Conectar</translation>
+    </message>
+    <message>
+        <source>Remove from this list</source>
+        <translation>Remover da lista</translation>
+    </message>
+    <message>
+        <source>Nearby lights</source>
+        <translation>Lâmpadas próximas</translation>
     </message>
     <message>
         <source>Pair</source>
@@ -97,10 +109,6 @@
     <message>
         <source>Add your light</source>
         <translation>Adicionar lâmpada</translation>
-    </message>
-    <message>
-        <source>Updating light…</source>
-        <translation>Atualizando a lâmpada…</translation>
     </message>
     <message>
         <source>Bluetooth Low Energy</source>
@@ -188,6 +196,34 @@
 </context>
 <context>
     <name>Main</name>
+    <message>
+        <source>Could not read the selected device.</source>
+        <translation>Não foi possível ler o dispositivo selecionado.</translation>
+    </message>
+    <message>
+        <source>No lights found. Open discovery in the Hue app and scan again.</source>
+        <translation>Nenhuma lâmpada encontrada. Ative o modo de descoberta no aplicativo Hue e tente novamente.</translation>
+    </message>
+    <message>
+        <source>Bluetooth scan failed.</source>
+        <translation>Falha na busca por Bluetooth.</translation>
+    </message>
+    <message>
+        <source>Could not connect. Check the system Bluetooth pairing.</source>
+        <translation>Não foi possível conectar. Verifique o emparelhamento Bluetooth nas configurações do sistema.</translation>
+    </message>
+    <message>
+        <source>Could not load routines.</source>
+        <translation>Não foi possível carregar as rotinas.</translation>
+    </message>
+    <message>
+        <source>Could not update the routine.</source>
+        <translation>Não foi possível atualizar a rotina.</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Fechar</translation>
+    </message>
     <message>
         <source>Steady</source>
         <translation>Luz fixa</translation>
@@ -301,30 +337,6 @@
         <translation>A lâmpada não confirmou a alteração.</translation>
     </message>
     <message>
-        <source>Could not load routines.</source>
-        <translation>Não foi possível carregar as rotinas.</translation>
-    </message>
-    <message>
-        <source>Could not update the routine.</source>
-        <translation>Não foi possível atualizar a rotina.</translation>
-    </message>
-    <message>
-        <source>Could not read the selected device.</source>
-        <translation>Não foi possível ler o dispositivo selecionado.</translation>
-    </message>
-    <message>
-        <source>No lights found. Open discovery in the Hue app and scan again.</source>
-        <translation>Nenhuma lâmpada encontrada. Ative o modo de descoberta no aplicativo Hue e tente novamente.</translation>
-    </message>
-    <message>
-        <source>Bluetooth scan failed.</source>
-        <translation>Falha na busca por Bluetooth.</translation>
-    </message>
-    <message>
-        <source>Could not connect. Check the system Bluetooth pairing.</source>
-        <translation>Não foi possível conectar. Verifique o emparelhamento Bluetooth nas configurações do sistema.</translation>
-    </message>
-    <message>
         <source>Light</source>
         <translation>Luz</translation>
     </message>
@@ -349,6 +361,22 @@
         <translation>Controle da luz</translation>
     </message>
     <message>
+        <source>Hide in system tray</source>
+        <translation>Minimizar para a bandeja</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>Acender</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Sair</translation>
+    </message>
+    <message>
         <source>Refresh light status</source>
         <translation>Atualizar o estado da lâmpada</translation>
     </message>
@@ -360,13 +388,17 @@
         <source>Details</source>
         <translation>Detalhes</translation>
     </message>
-    <message>
-        <source>Dismiss</source>
-        <translation>Fechar</translation>
-    </message>
 </context>
 <context>
     <name>RoutineEditor</name>
+    <message>
+        <source>Turn off</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
     <message>
         <source>Edit routine</source>
         <translation>Editar rotina</translation>
@@ -488,10 +520,6 @@
         <translation>Efeito</translation>
     </message>
     <message>
-        <source>Turn off</source>
-        <translation>Apagar</translation>
-    </message>
-    <message>
         <source>Manually</source>
         <translation>Manualmente</translation>
     </message>
@@ -504,10 +532,6 @@
         <translation>Em um horário fixo</translation>
     </message>
     <message>
-        <source>Cancel</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
         <source>Save routine</source>
         <translation>Salvar rotina</translation>
     </message>
@@ -515,12 +539,40 @@
 <context>
     <name>RoutinesPage</name>
     <message>
-        <source>Cancel</source>
-        <translation>Cancelar</translation>
+        <source>Next start</source>
+        <translation>Próximo início</translation>
     </message>
     <message>
         <source>Every day</source>
         <translation>Todos os dias</translation>
+    </message>
+    <message>
+        <source>A scheduled program is missing</source>
+        <translation>Programa agendado não encontrado</translation>
+    </message>
+    <message>
+        <source>Uses another installation</source>
+        <translation>Usa outra instalação</translation>
+    </message>
+    <message>
+        <source>Check the scheduled task</source>
+        <translation>Verifique a tarefa agendada</translation>
+    </message>
+    <message>
+        <source>Light confirmed</source>
+        <translation>Iluminação confirmada</translation>
+    </message>
+    <message>
+        <source>Transition started</source>
+        <translation>Transição iniciada</translation>
+    </message>
+    <message>
+        <source>Start failed</source>
+        <translation>Falha ao ligar</translation>
+    </message>
+    <message>
+        <source>Not confirmed</source>
+        <translation>Sem confirmação</translation>
     </message>
     <message>
         <source>Brighten over %1 min</source>
@@ -551,10 +603,6 @@
         <translation>Ativar rotina</translation>
     </message>
     <message>
-        <source>Next start</source>
-        <translation>Próximo início</translation>
-    </message>
-    <message>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
@@ -574,9 +622,48 @@
         <source>Delete routine?</source>
         <translation>Excluir a rotina?</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>SceneBar</name>
+    <message>
+        <source>Remove scene</source>
+        <translation>Remover cena</translation>
+    </message>
+    <message>
+        <source>Save scene</source>
+        <translation>Salvar cena</translation>
+    </message>
+    <message>
+        <source>Scene name</source>
+        <translation>Nome da cena</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
+    <message>
+        <source>Routine times and weekdays use this computer’s time zone.</source>
+        <translation>Os horários e os dias da semana das rotinas seguem o fuso horário deste computador.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aparência</translation>
+    </message>
+    <message>
+        <source>Light theme</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark theme</source>
+        <translation>Escuro</translation>
+    </message>
+    <message>
+        <source>System theme</source>
+        <translation>Sistema</translation>
+    </message>
     <message>
         <source>Prayer times</source>
         <translation>Horários de oração</translation>
@@ -602,8 +689,47 @@
         <translation>Novas rotinas de nascer do sol, pôr do sol e oração usam este local. Você pode escolher outra cidade em cada rotina.</translation>
     </message>
     <message>
-        <source>Routine times and weekdays use this computer’s time zone.</source>
-        <translation>Os horários e os dias da semana das rotinas seguem o fuso horário deste computador.</translation>
+        <source>Settings file</source>
+        <translation>Arquivo de configurações</translation>
+    </message>
+    <message>
+        <source>Import replaces your theme, scenes, default location and prayer preference. Lights and routines stay unchanged.</source>
+        <translation>A importação substitui o tema, as cenas, o local padrão e a preferência de horários de oração. As lâmpadas e rotinas são mantidas.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
+    </message>
+    <message>
+        <source>Check the settings file</source>
+        <translation>Verifique o arquivo de configurações</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Concluído</translation>
+    </message>
+</context>
+<context>
+    <name>WeeklyPlan</name>
+    <message>
+        <source>Next 7 days</source>
+        <translation>Próximos 7 dias</translation>
+    </message>
+    <message>
+        <source>Could not calculate times</source>
+        <translation>Não foi possível calcular os horários</translation>
+    </message>
+    <message>
+        <source>No starts this week</source>
+        <translation>Nenhum início nesta semana</translation>
+    </message>
+    <message>
+        <source>Overlaps with %1</source>
+        <translation>Sobreposição com %1</translation>
     </message>
 </context>
 </TS>

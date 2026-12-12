@@ -16,4 +16,5 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $temp = $archive + '.' + [guid]::NewGuid().ToString('N')
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$temp)
 Move-Item -Force -LiteralPath $temp -Destination $archive
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'install-windows.ps1') -Destination $Output -Force
 Write-Output $archive

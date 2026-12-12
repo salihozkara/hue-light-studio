@@ -4,6 +4,13 @@ A desktop controller for Philips Hue Go over Bluetooth Low Energy. The Qt 6 Quic
 
 ![Light overview](docs/overview.png)
 
+## Everyday controls
+
+- Save up to 12 scenes with a name, brightness and colour, white temperature or effect. Select a scene to recall it in a single Bluetooth session.
+- **Devices** lists recent lights by name. Selecting one updates the target for controls and routines. Removing an entry from the list leaves the OS pairing alone.
+- **Settings** offers light, dark and system themes. Export and import a JSON file with the theme, scenes, default location and prayer preference. The file contains the chosen location. It excludes device identifiers, pairings and schedules.
+- On systems with a notification area, use **Hide in system tray** for quick power controls. Click the tray icon to return. Closing the window still exits the controller.
+
 ## Language
 
 Select a language at the bottom of the sidebar. The interface changes immediately and remembers the selection on this computer. English, Turkish, Arabic, Dutch, French, German, Italian, Brazilian Portuguese and Spanish are available offline. Arabic uses a right-to-left layout and accepts Arabic-Indic digits for routine times. Language selection leaves your routines, location and time zone unchanged.
@@ -23,7 +30,9 @@ Choose a **Default location** for new routines or search for a city in an indivi
 
 Turkish districts use the Diyanet calendar. The Turkish morning-prayer trigger uses imsak during Ramadan and an hour before calendar sunrise otherwise. Elsewhere, prayer routines use the AlAdhan monthly calendar, with an explicit calculation method and Asr school. Fajr uses the provider's Fajr time. The provider receives the selected city coordinates and calculation settings when a month is first fetched. Validated calendars are cached locally. Published times are converted to the computer's time zone for scheduling. Sunrise is calculated locally; sunset uses Open-Meteo when available and a local solar calculation otherwise.
 
-Each routine has its own weekdays, light action and closing policy. Skip one occurrence or undo the skip before it starts.
+Each routine has its own weekdays, light action and closing policy. Skip one occurrence or undo the skip before it starts. Use **Next 7 days** in the editor to preview changes before saving. A warning identifies overlapping times, including overnight closures. Manual stops have no predicted end. The preview shows the proposed schedule, not proof of an actual Bluetooth connection.
+
+The dashboard shows the next start or stop. Each routine can report its last attempt. A gradual transition is reported as started when the initial level and transition command have been acknowledged. The controller releases Bluetooth while the light completes the transition.
 
 | Platform | Radio | Runs routines with the window closed |
 | --- | --- | --- |
@@ -35,9 +44,21 @@ Routines require an active user session, Bluetooth access and a reachable lamp. 
 
 The Windows edition reads the existing Hue Go device and owned tasks. Opening the app does not re-register tasks. Saving a routine binds its Windows actions to the new engine. Live device choices, calendar caches and routine records belong in the user profile.
 
+## Installing and updating on Windows
+
+The portable ZIP contains the app and its companion engine. For a stable task path, download the ZIP and the installer script from the same trusted Windows artifact. Close the app and run the script from the download directory. Pick a dedicated destination. Use the same destination for future updates.
+
+```powershell
+./install-windows.ps1 -Package ./Hue-Light-Studio-Windows-x64.zip -Destination "$env:LOCALAPPDATA/Programs/HueLightStudioManaged"
+```
+
+Launch the returned application under `current`. The installer starts a hidden test profile before and after activation. It preserves the previous bundle and prints its name. To restore it, pass that name to `-Restore` in place of `-Package`. Install between scheduled events. Existing unmanaged folders and scheduled tasks are left in place.
+
+If **Routines** reports another installation, keep that program. Verify the light action and days, preview the next week and decide whether to save the routine from the new installation. Task ownership and automatic closing are covered in [the architecture notes](docs/architecture.md).
+
 ## Build and test
 
-Install Qt 6.4 or later with Quick, Quick Controls, SVG and Linguist Tools, plus CMake, Ninja, stable Rust and a C++17 toolchain compatible with Qt. On Linux, install the BlueZ/D-Bus development libraries and pkg-config. Add Qt and Cargo to PATH and set CMAKE_PREFIX_PATH to the Qt kit if CMake cannot locate it.
+Install Qt 6.4 or later with Quick, Quick Controls, Widgets, SVG and Linguist Tools, plus CMake, Ninja, stable Rust and a C++17 toolchain compatible with Qt. On Linux, install the BlueZ/D-Bus development libraries and pkg-config. Add Qt and Cargo to PATH and set CMAKE_PREFIX_PATH to the Qt kit if CMake cannot locate it.
 
 ```sh
 cargo test --release --locked
@@ -54,8 +75,10 @@ The GUI and its companion `lumen-engine` must stay together. CMake installs both
 ## Source layout
 
 - `desktop/ui` contains the Qt Quick screens. English source strings use Qt Linguist. Add a `desktop/i18n/studio_<locale>.ts` file with `lupdate desktop/ui -extensions qml -locations none -source-language en_US -target-language <locale> -ts desktop/i18n/studio_<locale>.ts`, then translate it in Qt Linguist. CMake discovers the catalogues and embeds them in the app. The catalogue test checks coverage and placeholders.
-- `desktop/bridge.cpp` runs bounded asynchronous requests against the packaged Rust executable.
+- `desktop/src/app` contains the application shell, language and preference services and tray integration. `desktop/src/engine_client` runs bounded requests. `desktop/src/models` owns interactive light control.
 - `engine/src` contains packet encoding, BLE backends, calendar parsing and scheduling. `engine/platform` contains the Windows Task Scheduler adapter.
 - `data` contains the bundled district catalogue. Third-party notices are in `licenses`, including the licences for DM Sans and [Noto Sans Arabic](https://github.com/google/fonts/tree/main/ofl/notosansarabic).
+
+See [architecture](docs/architecture.md), [testing and release checks](docs/testing.md) and [contributing](CONTRIBUTING.md).
 
 Philips Hue is a trademark of its owner. This is an independent project.

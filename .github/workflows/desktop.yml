@@ -29,6 +29,7 @@ jobs:
       - name: Check Rust
         run: |
           cargo fmt --all --check
+          cargo clippy --release --locked --all-targets -- -D warnings
           cargo test --release --locked
       - name: Build desktop and engine
         run: |
@@ -38,13 +39,19 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Package Windows
         if: runner.os == 'Windows'
-        run: ./packaging/windows.ps1
+        run: |
+          ./packaging/windows.ps1
+          ./tests/contract/upgrade.ps1 -Package ./dist/Hue-Light-Studio-Windows-x64.zip
       - name: Package macOS
         if: runner.os == 'macOS'
         run: sh packaging/macos.sh
       - name: Package Ubuntu
         if: runner.os == 'Linux'
-        run: sh packaging/linux.sh
+        run: |
+          sh packaging/linux.sh
+          stage=$(mktemp -d)
+          dpkg-deb -x dist/*.deb "$stage"
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$stage/usr/lib/hue-light-studio/hue-light-studio" --smoke-test
       - uses: actions/upload-artifact@v4
         with:
           name: hue-light-studio-${{ runner.os }}-${{ runner.arch }}

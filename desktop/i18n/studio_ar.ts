@@ -20,12 +20,24 @@
         <translation>البحث عن أجهزة قريبة</translation>
     </message>
     <message>
-        <source>Nearby lights</source>
-        <translation>المصابيح القريبة</translation>
+        <source>Saved lights</source>
+        <translation>المصابيح المحفوظة</translation>
+    </message>
+    <message>
+        <source>Routines use the selected light.</source>
+        <translation>تستخدم الإجراءات الروتينية المصباح المحدد.</translation>
     </message>
     <message>
         <source>Connect</source>
         <translation>اتصال</translation>
+    </message>
+    <message>
+        <source>Remove from this list</source>
+        <translation>إزالة من القائمة</translation>
+    </message>
+    <message>
+        <source>Nearby lights</source>
+        <translation>المصابيح القريبة</translation>
     </message>
     <message>
         <source>Pair</source>
@@ -97,10 +109,6 @@
     <message>
         <source>Add your light</source>
         <translation>أضف مصباحك</translation>
-    </message>
-    <message>
-        <source>Updating light…</source>
-        <translation>جارٍ تحديث المصباح…</translation>
     </message>
     <message>
         <source>Bluetooth Low Energy</source>
@@ -188,6 +196,34 @@
 </context>
 <context>
     <name>Main</name>
+    <message>
+        <source>Could not read the selected device.</source>
+        <translation>تعذرت قراءة الجهاز المحدد.</translation>
+    </message>
+    <message>
+        <source>No lights found. Open discovery in the Hue app and scan again.</source>
+        <translation>لم يتم العثور على مصابيح. فعّل وضع الاكتشاف في تطبيق Hue ثم أعد البحث.</translation>
+    </message>
+    <message>
+        <source>Bluetooth scan failed.</source>
+        <translation>فشل البحث عبر البلوتوث.</translation>
+    </message>
+    <message>
+        <source>Could not connect. Check the system Bluetooth pairing.</source>
+        <translation>تعذر الاتصال. تحقق من اقتران البلوتوث في إعدادات النظام.</translation>
+    </message>
+    <message>
+        <source>Could not load routines.</source>
+        <translation>تعذر تحميل الروتينات.</translation>
+    </message>
+    <message>
+        <source>Could not update the routine.</source>
+        <translation>تعذر تحديث الروتين.</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>إغلاق</translation>
+    </message>
     <message>
         <source>Steady</source>
         <translation>إضاءة ثابتة</translation>
@@ -301,30 +337,6 @@
         <translation>تعذر على المصباح تأكيد التغيير.</translation>
     </message>
     <message>
-        <source>Could not load routines.</source>
-        <translation>تعذر تحميل الروتينات.</translation>
-    </message>
-    <message>
-        <source>Could not update the routine.</source>
-        <translation>تعذر تحديث الروتين.</translation>
-    </message>
-    <message>
-        <source>Could not read the selected device.</source>
-        <translation>تعذرت قراءة الجهاز المحدد.</translation>
-    </message>
-    <message>
-        <source>No lights found. Open discovery in the Hue app and scan again.</source>
-        <translation>لم يتم العثور على مصابيح. فعّل وضع الاكتشاف في تطبيق Hue ثم أعد البحث.</translation>
-    </message>
-    <message>
-        <source>Bluetooth scan failed.</source>
-        <translation>فشل البحث عبر البلوتوث.</translation>
-    </message>
-    <message>
-        <source>Could not connect. Check the system Bluetooth pairing.</source>
-        <translation>تعذر الاتصال. تحقق من اقتران البلوتوث في إعدادات النظام.</translation>
-    </message>
-    <message>
         <source>Light</source>
         <translation>الإضاءة</translation>
     </message>
@@ -349,6 +361,22 @@
         <translation>التحكم بالإضاءة</translation>
     </message>
     <message>
+        <source>Hide in system tray</source>
+        <translation>تصغير إلى علبة النظام</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>إطفاء</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>خروج</translation>
+    </message>
+    <message>
         <source>Refresh light status</source>
         <translation>تحديث حالة المصباح</translation>
     </message>
@@ -360,13 +388,17 @@
         <source>Details</source>
         <translation>التفاصيل</translation>
     </message>
-    <message>
-        <source>Dismiss</source>
-        <translation>إغلاق</translation>
-    </message>
 </context>
 <context>
     <name>RoutineEditor</name>
+    <message>
+        <source>Turn off</source>
+        <translation>إطفاء</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
     <message>
         <source>Edit routine</source>
         <translation>تعديل الروتين</translation>
@@ -488,10 +520,6 @@
         <translation>التأثير</translation>
     </message>
     <message>
-        <source>Turn off</source>
-        <translation>إطفاء</translation>
-    </message>
-    <message>
         <source>Manually</source>
         <translation>يدويًا</translation>
     </message>
@@ -504,10 +532,6 @@
         <translation>في وقت ثابت</translation>
     </message>
     <message>
-        <source>Cancel</source>
-        <translation>إلغاء</translation>
-    </message>
-    <message>
         <source>Save routine</source>
         <translation>حفظ الروتين</translation>
     </message>
@@ -515,12 +539,40 @@
 <context>
     <name>RoutinesPage</name>
     <message>
-        <source>Cancel</source>
-        <translation>إلغاء</translation>
+        <source>Next start</source>
+        <translation>موعد البدء التالي</translation>
     </message>
     <message>
         <source>Every day</source>
         <translation>كل يوم</translation>
+    </message>
+    <message>
+        <source>A scheduled program is missing</source>
+        <translation>تعذر العثور على البرنامج المجدول</translation>
+    </message>
+    <message>
+        <source>Uses another installation</source>
+        <translation>يعمل من تثبيت آخر</translation>
+    </message>
+    <message>
+        <source>Check the scheduled task</source>
+        <translation>تحقّق من المهمة المجدولة</translation>
+    </message>
+    <message>
+        <source>Light confirmed</source>
+        <translation>تم تأكيد إعداد الإضاءة</translation>
+    </message>
+    <message>
+        <source>Transition started</source>
+        <translation>بدأ الانتقال</translation>
+    </message>
+    <message>
+        <source>Start failed</source>
+        <translation>تعذّر تشغيل المصباح</translation>
+    </message>
+    <message>
+        <source>Not confirmed</source>
+        <translation>لم يتم التأكيد</translation>
     </message>
     <message>
         <source>Brighten over %1 min</source>
@@ -551,10 +603,6 @@
         <translation>تفعيل الروتين</translation>
     </message>
     <message>
-        <source>Next start</source>
-        <translation>موعد البدء التالي</translation>
-    </message>
-    <message>
         <source>Edit</source>
         <translation>تعديل</translation>
     </message>
@@ -574,9 +622,48 @@
         <source>Delete routine?</source>
         <translation>هل تريد حذف الروتين؟</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+</context>
+<context>
+    <name>SceneBar</name>
+    <message>
+        <source>Remove scene</source>
+        <translation>إزالة المشهد</translation>
+    </message>
+    <message>
+        <source>Save scene</source>
+        <translation>حفظ المشهد</translation>
+    </message>
+    <message>
+        <source>Scene name</source>
+        <translation>اسم المشهد</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
+    <message>
+        <source>Routine times and weekdays use this computer’s time zone.</source>
+        <translation>تتبع مواعيد الروتينات وأيامها المنطقة الزمنية لهذا الكمبيوتر.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>المظهر</translation>
+    </message>
+    <message>
+        <source>Light theme</source>
+        <translation>فاتح</translation>
+    </message>
+    <message>
+        <source>Dark theme</source>
+        <translation>داكن</translation>
+    </message>
+    <message>
+        <source>System theme</source>
+        <translation>النظام</translation>
+    </message>
     <message>
         <source>Prayer times</source>
         <translation>مواقيت الصلاة</translation>
@@ -602,8 +689,47 @@
         <translation>تستخدم روتينات الشروق والغروب والصلاة الجديدة هذا الموقع. يمكنك اختيار مدينة أخرى لكل روتين.</translation>
     </message>
     <message>
-        <source>Routine times and weekdays use this computer’s time zone.</source>
-        <translation>تتبع مواعيد الروتينات وأيامها المنطقة الزمنية لهذا الكمبيوتر.</translation>
+        <source>Settings file</source>
+        <translation>ملف الإعدادات</translation>
+    </message>
+    <message>
+        <source>Import replaces your theme, scenes, default location and prayer preference. Lights and routines stay unchanged.</source>
+        <translation>يستبدل الاستيراد المظهر والمشاهد والموقع الافتراضي وتفضيلات أوقات الصلاة. تبقى المصابيح والإجراءات الروتينية دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>تصدير</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>استيراد</translation>
+    </message>
+    <message>
+        <source>Check the settings file</source>
+        <translation>تحقّق من ملف الإعدادات</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+</context>
+<context>
+    <name>WeeklyPlan</name>
+    <message>
+        <source>Next 7 days</source>
+        <translation>الأيام السبعة القادمة</translation>
+    </message>
+    <message>
+        <source>Could not calculate times</source>
+        <translation>تعذّر حساب الأوقات</translation>
+    </message>
+    <message>
+        <source>No starts this week</source>
+        <translation>لا تشغيل هذا الأسبوع</translation>
+    </message>
+    <message>
+        <source>Overlaps with %1</source>
+        <translation>يتداخل مع %1</translation>
     </message>
 </context>
 </TS>

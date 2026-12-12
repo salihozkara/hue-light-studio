@@ -5,7 +5,7 @@
 <key>CFBundleIdentifier</key><string>io.huelightstudio.desktop</string>
 <key>CFBundleName</key><string>Hue Light Studio</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>4</string><key>CFBundleShortVersionString</key><string>@PROJECT_VERSION@</string>
+<key>CFBundleVersion</key><string>5</string><key>CFBundleShortVersionString</key><string>@PROJECT_VERSION@</string>
 <key>NSBluetoothAlwaysUsageDescription</key><string>Find and control your selected light over Bluetooth.</string>
 <key>NSBluetoothPeripheralUsageDescription</key><string>Connect to your light to read and change its settings.</string>
 <key>NSHighResolutionCapable</key><true/>
