@@ -5,6 +5,30 @@ import QtQuick.Layouts
 ScrollView {
     id: view
     required property var host
+    readonly property var swatches: [["#ffab65", qsTr("Amber")], ["#ed7776", qsTr("Coral")], ["#d974ae", qsTr("Rose")], ["#a38ad5", qsTr("Lavender")], ["#77a8df", qsTr("Blue")], ["#75bdac", qsTr("Mint")]]
+    property real whitePreview: 0
+    readonly property color lampColor: {
+        const state = host.state;
+        const kelvin = whitePreview || (state && state.kelvin);
+        if (kelvin)
+            return warm.spectrumColor(kelvin);
+        if (!state || !state.tint)
+            return "#ffd6a5";
+        const color = state.tint;
+        // The lamp returns XY chromaticity without intensity. Match the
+        // normalized readback to the swatch so confirmation doesn't flash.
+        const peak = Math.max(...color);
+        for (let swatch of swatches) {
+            const ref = rgb(swatch[0]);
+            const scale = peak / Math.max(...ref);
+            if (peak && ref.every((v, i) => Math.abs(v * scale - color[i]) < 9))
+                return swatch[0];
+        }
+        return Qt.rgba(color[0] / 255, color[1] / 255, color[2] / 255, 1);
+    }
+    function rgb(hex) {
+        return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    }
     clip: true
     contentWidth: availableWidth
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
@@ -29,7 +53,7 @@ ScrollView {
                 }
                 GradientStop {
                     position: 1
-                    color: "#634b52"
+                    color: host.state && host.state.on ? Qt.tint("#3b3348", Qt.rgba(view.lampColor.r, view.lampColor.g, view.lampColor.b, 0.24)) : "#443b4b"
                 }
             }
             Image {
@@ -40,7 +64,9 @@ ScrollView {
                 anchors.topMargin: 18
                 anchors.bottomMargin: 14
                 width: parent.width * 0.43
-                source: "lamp.png"
+                objectName: "lampImage"
+                source: "image://light/lamp/" + view.lampColor.toString().slice(1)
+                cache: false
                 fillMode: Image.PreserveAspectFit
                 opacity: host.state && host.state.on ? 1 : 0.62
                 Behavior on opacity {
@@ -61,7 +87,7 @@ ScrollView {
                         width: 8
                         height: 8
                         radius: 4
-                        color: host.state ? (host.state.on ? "#f6c393" : "#b9b1ba") : "#bcabb9"
+                        color: host.state && host.state.on ? view.lampColor : "#b9b1ba"
                     }
                     Label {
                         text: host.state ? (host.state.on ? qsTr("Light on") : qsTr("Light off")) : host.lamp ? qsTr("Status unavailable") : qsTr("No light selected")
@@ -166,26 +192,29 @@ ScrollView {
                         }
                     }
                     Label {
-                        text: host.state && host.state.kelvin ? Math.round(warm.value) + " K" : "—"
+                        text: view.whitePreview || (host.state && host.state.kelvin) ? Math.round(warm.value) + " K" : "—"
                         font.pixelSize: 33
                         font.weight: Font.Medium
                         color: "#392f3b"
                     }
                     LightSlider {
                         id: warm
+                        objectName: "whiteTemperature"
                         Layout.fillWidth: true
                         enabled: !!host.state
                         from: 2000
                         to: 6500
                         stepSize: 50
                         spectrum: true
-                        value: host.state && host.state.kelvin ? host.state.kelvin : 2700
+                        value: view.whitePreview || (host.state && host.state.kelvin) || 2700
                         Accessible.name: qsTr("White temperature")
+                        onMoved: view.whitePreview = value
                         onCommitted: amount => {
                             if (host.state && Math.abs(amount - (host.state.kelvin || 0)) > 15)
                                 host.send({
                                     kelvin: Math.round(amount)
                                 });
+                            view.whitePreview = 0;
                         }
                     }
                 }
@@ -218,10 +247,14 @@ ScrollView {
                     Layout.fillWidth: true
                     spacing: view.width < 650 ? 9 : 14
                     Repeater {
-                        model: [["#ffab65", qsTr("Amber")], ["#ed7776", qsTr("Coral")], ["#d974ae", qsTr("Rose")], ["#a38ad5", qsTr("Lavender")], ["#77a8df", qsTr("Blue")], ["#75bdac", qsTr("Mint")]]
+                        model: view.swatches
                         delegate: Button {
                             id: chip
                             required property var modelData
+                            objectName: "swatch-" + modelData[0]
+                            readonly property bool selected: !!host.state && !view.whitePreview && !host.state.kelvin && !host.state.effect && Qt.colorEqual(view.lampColor, modelData[0])
+                            Accessible.checked: selected
+                            Accessible.checkable: true
                             enabled: !!host.state
                             implicitWidth: view.width < 640 ? 28 : 34
                             implicitHeight: implicitWidth
@@ -234,12 +267,16 @@ ScrollView {
                                 border.width: chip.activeFocus || chip.hovered ? 3 : 1
                                 border.color: chip.activeFocus ? "#42394e" : Qt.darker(color, 1.08)
                             }
-                            onClicked: {
-                                let c = chip.modelData[0];
-                                host.send({
-                                    color: [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]
-                                });
+                            contentItem: Item {
+                                Glyph {
+                                    anchors.centerIn: parent
+                                    visible: chip.selected
+                                    glyph: "check"
+                                }
                             }
+                            onClicked: host.send({
+                                color: view.rgb(modelData[0])
+                            })
                         }
                     }
                     Item {

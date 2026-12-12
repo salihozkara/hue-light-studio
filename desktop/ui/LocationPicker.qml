@@ -32,7 +32,7 @@ ColumnLayout {
     }
     Label {
         visible: !!picker.value && !!picker.value.label
-        text: picker.value ? picker.value.label : ""
+        text: (picker.value && picker.value.label) || ""
         wrapMode: Text.Wrap
         Layout.fillWidth: true
         font.weight: Font.DemiBold

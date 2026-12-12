@@ -1,6 +1,6 @@
 #include "bridge.h"
+#include "lightart.h"
 #include <QGuiApplication>
-#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -13,9 +13,9 @@ int main(int argc, char **argv) {
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
                        qEnvironmentVariable("HUE_STUDIO_SETTINGS_DIR"));
   }
-  app.setWindowIcon(QIcon(":/studio/mark.svg"));
   QQuickStyle::setStyle("Basic");
   QQmlApplicationEngine engine;
+  LightArt::install(engine, QStringLiteral(":/studio"));
   Bridge bridge(&engine);
   engine.rootContext()->setContextProperty("studio", &bridge);
   engine.load(QUrl("qrc:/studio/Main.qml"));

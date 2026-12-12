@@ -6,6 +6,17 @@ Slider {
     property color railColor: "#e8e1d9"
     property color accent: "#ad704e"
     property bool spectrum: false
+    readonly property color warmWhite: "#f5bb76"
+    readonly property color neutralWhite: "#fff0d0"
+    readonly property color coolWhite: "#a1c8f4"
+    readonly property real midpoint: 0.47
+    function spectrumColor(amount) {
+        const t = Math.min(1, Math.max(0, (amount - from) / (to - from)));
+        const base = t < midpoint ? warmWhite : neutralWhite;
+        const target = t < midpoint ? neutralWhite : coolWhite;
+        const weight = t < midpoint ? t / midpoint : (t - midpoint) / (1 - midpoint);
+        return Qt.tint(base, Qt.rgba(target.r, target.g, target.b, weight));
+    }
     signal committed(real amount)
     live: true
     stepSize: 1
@@ -36,15 +47,15 @@ Slider {
             orientation: Gradient.Horizontal
             GradientStop {
                 position: 0
-                color: "#f5bb76"
+                color: slider.warmWhite
             }
             GradientStop {
-                position: 0.47
-                color: "#fff0d0"
+                position: slider.midpoint
+                color: slider.neutralWhite
             }
             GradientStop {
                 position: 1
-                color: "#a1c8f4"
+                color: slider.coolWhite
             }
         }
         Rectangle {

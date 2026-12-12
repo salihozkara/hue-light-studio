@@ -11,7 +11,7 @@ install -m644 desktop/ui/mark.svg "$stage/usr/share/icons/hicolor/scalable/apps/
 cp licenses/* "$stage/usr/share/doc/hue-light-studio/"
 cat > "$stage/DEBIAN/control" <<EOF
 Package: hue-light-studio
-Version: 0.2.0
+Version: 0.2.1
 Architecture: $(dpkg --print-architecture)
 Maintainer: Hue Light Studio contributors <maintainers@example.invalid>
 Description: Desktop Bluetooth lighting control and routines

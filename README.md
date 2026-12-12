@@ -9,7 +9,7 @@ A desktop controller for Philips Hue Go over Bluetooth Low Energy. The Qt 6 Quic
 1. Power on the lamp and enable Bluetooth on the computer.
 2. For a light already connected to the official Hue mobile app, open **Settings → Voice assistants → Amazon Alexa or Google Home → Make discoverable**. The menu can vary by app version.
 3. In **Devices**, scan and select the light by name. Use **Pair** for a new pairing or **Connect** for a previously paired light. Accept any operating system permission request. On Linux, pair in the system Bluetooth settings if BlueZ asks for authentication.
-4. In **Light**, use the power, brightness, colour, temperature and effect controls. The lamp handles timed transitions after the connection closes.
+4. In **Light**, use the power, brightness, colour, temperature and effect controls. The lamp preview and window icon follow colour choices and temperature adjustments immediately. If the light rejects a change, they return to the last confirmed colour. Use **Refresh light status** after changing the colour from another device. The lamp handles timed transitions after the connection closes.
 
 ## Routines
 

@@ -1,6 +1,8 @@
+#include "lightart.h"
 #include <QDebug>
 #include <QDir>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -21,7 +23,23 @@ public:
   QQmlApplicationEngine *engine = nullptr;
   QTranslator translator;
   QString locale = "en";
-  bool rejectWrite = false;
+  int pending = 0;
+  QVariantMap command;
+  QVariantMap status{{"on", true},
+                     {"brightness", 67},
+                     {"kelvin", 2700},
+                     {"effect", 0},
+                     {"speed", 50}};
+  void complete(bool ok, const QVariantMap &state = {}) {
+    if (!pending)
+      qFatal("No pending command");
+    const int ticket = pending;
+    pending = 0;
+    if (ok)
+      status.insert(state);
+    emit reply(ticket, ok, status,
+               ok ? QString() : QStringLiteral("test write rejected"));
+  }
   QString language() const { return locale; }
   void setLanguage(const QString &v) {
     if (v == locale)
@@ -52,18 +70,18 @@ public:
                                         {"value", 65},
                                         {"enabled", true},
                                         {"next", "2030-03-22T20:30"}}};
-    else if (op == "status" || op == "control")
-      result = QVariantMap{{"on", true},
-                           {"brightness", 67},
-                           {"kelvin", 2700},
-                           {"effect", 0},
-                           {"speed", 50}};
+    else if (op == "control") {
+      if (pending)
+        qFatal("Concurrent control requests");
+      pending = ticket;
+      command = request.value("command").toMap();
+      return;
+    } else if (op == "status")
+      result = status;
     else if (op == "districts" || op == "scan")
       result = QVariantList{};
-    bool ok = op != "control" || !rejectWrite;
-    QTimer::singleShot(0, this, [this, ticket, result, ok] {
-      emit reply(ticket, ok, result,
-                 ok ? QString() : QStringLiteral("test write rejected"));
+    QTimer::singleShot(0, this, [this, ticket, result] {
+      emit reply(ticket, true, result, {});
     });
   }
 signals:
@@ -84,11 +102,87 @@ static bool label(QObject *root, const QString &value) {
         return true;
   return false;
 }
+static QQuickItem *item(QQuickItem *parent, const QString &name) {
+  if (parent->objectName() == name)
+    return parent;
+  for (auto *child : parent->childItems())
+    if (auto *found = item(child, name))
+      return found;
+  return nullptr;
+}
+
+static void checkColor(QQuickWindow *window, Fixture &fixture,
+                       const QString &path) {
+  auto get = [window](const QString &name) {
+    auto *control = item(window->contentItem(), name);
+    if (!control)
+      qFatal("Missing control %s", qPrintable(name));
+    return control;
+  };
+  auto expect = [&](const QString &hex) {
+    const QColor color(hex);
+    for (const QIcon &icon : {QGuiApplication::windowIcon(), window->icon()}) {
+      const auto image = icon.pixmap(64, 64).toImage();
+      if (image.isNull() ||
+          image.pixelColor(image.width() / 2, image.height() / 2) != color)
+        qFatal("Expected %s on the window and application icons",
+               qPrintable(hex));
+    }
+    for (const auto &name : {"studioMark", "lampImage"})
+      if (!get(name)->property("source").toUrl().path().endsWith(hex.mid(1)))
+        qFatal("Stale image on %s", name);
+  };
+  auto *blue = get("swatch-#77a8df");
+  auto *rose = get("swatch-#d974ae");
+  auto *white = get("whiteTemperature");
+
+  QMetaObject::invokeMethod(rose, "clicked");
+  expect("#d974ae");
+  QMetaObject::invokeMethod(blue, "clicked");
+  expect("#77a8df");
+  fixture.complete(true, {{"tint", QVariantList{255, 137, 204}}});
+  expect("#77a8df");
+  if (fixture.command.value("color").toList() != QVariantList{119, 168, 223})
+    qFatal("Last colour was not sent");
+  fixture.complete(true, {{"tint", QVariantList{137, 192, 255}}});
+  expect("#77a8df");
+  fixture.status.insert("kelvin", QVariant());
+  QMetaObject::invokeMethod(window, "refresh");
+  QCoreApplication::processEvents();
+  if (window->property("syncing").toBool())
+    qFatal("Refresh did not finish");
+  expect("#77a8df");
+  if (!blue->property("selected").toBool() ||
+      rose->property("selected").toBool())
+    qFatal("Confirmed colour lost its selection");
+  if (!path.isEmpty() && !window->grabWindow().save(path + "/blue.png"))
+    qFatal("Unable to capture colour preview");
+
+  white->setProperty("value", 2000);
+  QMetaObject::invokeMethod(white, "moved");
+  expect("#f5bb76");
+  white->setProperty("value", 6500);
+  QMetaObject::invokeMethod(white, "moved");
+  expect("#a1c8f4");
+  if (fixture.pending)
+    qFatal("Slider preview sent a command");
+  QMetaObject::invokeMethod(white, "committed", Q_ARG(double, 6500.0));
+  if (fixture.command.value("kelvin").toInt() != 6500)
+    qFatal("Temperature was not sent");
+  fixture.complete(false);
+  expect("#77a8df");
+  QMetaObject::invokeMethod(rose, "clicked");
+  expect("#d974ae");
+  fixture.complete(false);
+  expect("#77a8df");
+}
+
 int main(int argc, char **argv) {
   QGuiApplication app(argc, argv);
   QQuickStyle::setStyle("Basic");
-  QQmlApplicationEngine engine;
   Fixture fixture;
+  QQmlApplicationEngine engine;
+  LightArt::install(engine, QStringLiteral(STUDIO_UI));
   fixture.engine = &engine;
   engine.rootContext()->setContextProperty("studio", &fixture);
   engine.load(QUrl::fromLocalFile(QStringLiteral(STUDIO_UI "/Main.qml")));
@@ -107,6 +201,7 @@ int main(int argc, char **argv) {
       if (image.isNull() || !image.save(path + "/overview.png"))
         qFatal("Unable to capture the overview");
     }
+    checkColor(window, fixture, path);
     fixture.setLanguage("tr");
     if (!label(window, QString::fromUtf8("Lamba kontrolü")))
       qFatal("Live translation failed");
@@ -170,18 +265,16 @@ int main(int argc, char **argv) {
     // The visible control changes immediately, then reverts on a rejected GATT
     // write.
     window->setProperty("page", 0);
-    fixture.rejectWrite = true;
     QMetaObject::invokeMethod(
         window, "send",
         Q_ARG(QVariant, QVariant(QVariantMap{{"power", false}})));
     if (!label(window, "Turn on"))
       qFatal("Power preview is not immediate");
-    QTimer::singleShot(80, &app, [&] {
-      if (!label(window, "Turn off") ||
-          window->property("problem").toString().isEmpty())
-        qFatal("Rejected write did not restore confirmed power");
-      app.exit(0);
-    });
+    fixture.complete(false);
+    if (!label(window, "Turn off") ||
+        window->property("problem").toString().isEmpty())
+      qFatal("Rejected write did not restore confirmed power");
+    app.exit(0);
   });
   return app.exec();
 }

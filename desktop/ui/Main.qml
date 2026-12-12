@@ -22,6 +22,9 @@ ApplicationWindow {
     property var reported: null
     property var inFlight: null
     readonly property var state: preview(reported, inFlight, queued)
+    readonly property color lampColor: lightPage.lampColor
+    readonly property color iconColor: state && !state.on ? Qt.darker(lampColor, 1.45) : lampColor
+    onIconColorChanged: lightArt.updateIcon(root, iconColor)
     function preview(confirmed, current, pending) {
         if (!confirmed)
             return null;
@@ -34,8 +37,15 @@ ApplicationWindow {
                 if (value.on)
                     value.brightness = command.level;
             }
-            if ("kelvin" in command)
+            if ("color" in command) {
+                value.tint = command.color;
+                value.kelvin = null;
+                value.effect = 0;
+            }
+            if ("kelvin" in command) {
                 value.kelvin = command.kelvin;
+                value.effect = 0;
+            }
             if ("effect" in command) {
                 value.effect = command.effect[0];
                 if (command.effect[1] !== null)
@@ -113,14 +123,16 @@ ApplicationWindow {
             deviceId: lamp.id,
             command: cmd
         }, function (ok, result, msg) {
-            sending = false;
-            inFlight = null;
             if (ok) {
-                reported = result;
+                // The engine verified the requested XY coordinates. Keep the
+                // exact swatch even if the lamp also reports a white value.
+                reported = cmd.color ? preview(result, cmd, []) : result;
                 problem = "";
             } else {
                 issue(qsTr("The light could not confirm the change."), msg);
             }
+            inFlight = null;
+            sending = false;
             pump();
         });
     }
@@ -244,7 +256,9 @@ ApplicationWindow {
                 Layout.bottomMargin: 37
                 spacing: 9
                 Image {
-                    source: "mark.svg"
+                    objectName: "studioMark"
+                    source: "image://light/mark/" + root.iconColor.toString().slice(1)
+                    cache: false
                     Layout.preferredWidth: 34
                     Layout.preferredHeight: 34
                     sourceSize: Qt.size(68, 68)
@@ -301,6 +315,16 @@ ApplicationWindow {
                         }
                         Glyph {
                             glyph: nav.modelData.g
+                            Rectangle {
+                                visible: nav.modelData.g === "lightbulb" && !!root.state && root.state.on
+                                z: -1
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: parent.height / 12
+                                width: parent.width / 2
+                                height: width
+                                radius: width / 2
+                                color: root.lampColor
+                            }
                         }
                         Label {
                             text: nav.modelData.s
@@ -413,6 +437,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
             LightPage {
+                id: lightPage
                 host: root
             }
             RoutinesPage {
