@@ -24,7 +24,10 @@ if (!(Test-Path -LiteralPath $shortcut) -or
 }
 $sentinel = Join-Path $target 'user-file.txt'
 Set-Content -LiteralPath $sentinel -Value 'keep'
-$env:QT_QPA_PLATFORM = 'offscreen'
+$env:QT_PLUGIN_PATH = $null
+$env:QML_IMPORT_PATH = $null
+$env:QML2_IMPORT_PATH = $null
+$env:QT_QPA_PLATFORM = 'windows'
 $env:QT_QUICK_BACKEND = 'software'
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
 Invoke-SetupCheck (Join-Path $target 'Hue Light Studio.exe') '--smoke-test'

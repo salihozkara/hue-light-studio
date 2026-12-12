@@ -6,7 +6,9 @@ mkdir -p "$out"
 stage=$(mktemp -d)
 cmake --install "$build" --prefix "$stage"
 app="$stage/Hue Light Studio.app"
-macdeployqt "$app" "-qmldir=$(pwd)/desktop/ui" -always-overwrite
+macdeployqt "$app" "-qmldir=$(pwd)/desktop/ui" -always-overwrite -appstore-compliant
+# Qt Quick pulls in optional SQL drivers. Do not ship a driver that needs the Mimer client.
+rm -f "$app/Contents/PlugIns/sqldrivers/libqsqlmimer.dylib"
 mkdir -p "$app/Contents/Resources/notices"
 cp licenses/* "$app/Contents/Resources/notices/"
 codesign --force --deep --sign - "$app"
