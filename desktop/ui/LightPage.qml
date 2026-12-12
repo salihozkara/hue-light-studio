@@ -37,15 +37,16 @@ ScrollView {
         spacing: 15
         Rectangle {
             id: hero
+            readonly property color glow: host.state && host.state.on ? Qt.tint("#3b3348", Qt.rgba(view.lampColor.r, view.lampColor.g, view.lampColor.b, 0.24)) : "#443b4b"
             Layout.fillWidth: true
-            implicitHeight: view.width < 700 ? 225 : 250
+            implicitHeight: Math.max(view.width < 700 ? 225 : 250, controls.implicitHeight + 36)
             radius: 20
             clip: true
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop {
                     position: 0
-                    color: "#2f2a3b"
+                    color: host.rightToLeft ? hero.glow : "#2f2a3b"
                 }
                 GradientStop {
                     position: 0.50
@@ -53,7 +54,7 @@ ScrollView {
                 }
                 GradientStop {
                     position: 1
-                    color: host.state && host.state.on ? Qt.tint("#3b3348", Qt.rgba(view.lampColor.r, view.lampColor.g, view.lampColor.b, 0.24)) : "#443b4b"
+                    color: host.rightToLeft ? "#2f2a3b" : hero.glow
                 }
             }
             Image {
@@ -76,6 +77,7 @@ ScrollView {
                 }
             }
             ColumnLayout {
+                id: controls
                 anchors.left: parent.left
                 anchors.leftMargin: 27
                 anchors.verticalCenter: parent.verticalCenter
@@ -97,6 +99,7 @@ ScrollView {
                 }
                 Label {
                     text: host.lamp ? host.lamp.name : qsTr("Add your light")
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     font.pixelSize: view.width < 690 ? 37 : 47
@@ -105,6 +108,8 @@ ScrollView {
                 }
                 Label {
                     text: host.sending ? qsTr("Updating light…") : qsTr("Bluetooth Low Energy")
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
                     color: "#cdbecb"
                     font.pixelSize: 14
                 }
@@ -185,7 +190,8 @@ ScrollView {
                         }
                         Label {
                             text: qsTr("White temperature")
-                            font.pixelSize: 16
+                            font.pixelSize: view.width < 680 ? 14 : 16
+                            wrapMode: Text.Wrap
                             font.weight: Font.DemiBold
                             color: "#3d3543"
                             Layout.fillWidth: true

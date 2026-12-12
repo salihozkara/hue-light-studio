@@ -652,6 +652,10 @@
 <context>
     <name>RoutinesPage</name>
     <message>
+        <source>Cancel</source>
+        <translation>Vazgeç</translation>
+    </message>
+    <message>
         <location filename="../ui/RoutinesPage.qml" line="13" />
         <source>Every day</source>
         <translation>Her gün</translation>

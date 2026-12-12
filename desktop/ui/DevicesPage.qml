@@ -38,6 +38,9 @@ ScrollView {
                     }
                     Label {
                         text: host.lamp ? host.lamp.name : qsTr("No light selected")
+                        horizontalAlignment: Text.AlignLeft
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         font.pixelSize: 20
                         font.weight: Font.DemiBold
                     }

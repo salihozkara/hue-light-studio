@@ -3,6 +3,7 @@ import QtQuick.Controls
 
 Slider {
     id: slider
+    LayoutMirroring.enabled: false
     property color railColor: "#e8e1d9"
     property color accent: "#ad704e"
     property bool spectrum: false

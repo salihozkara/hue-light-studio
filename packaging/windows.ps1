@@ -7,7 +7,8 @@ Copy-Item -LiteralPath (Join-Path $Build 'Hue Light Studio.exe'),(Join-Path $Bui
 Copy-Item -LiteralPath (Join-Path $root 'licenses') -Destination $stage -Recurse
 Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $stage
 $exe = Join-Path $stage 'Hue Light Studio.exe'
-windeployqt --release --compiler-runtime --qmldir (Join-Path $root 'desktop/ui') --translations en,tr $exe
+$languages = @('en') + @(Get-ChildItem -LiteralPath (Join-Path $root 'desktop/i18n') -Filter 'studio_*.ts' -File | ForEach-Object { $_.BaseName.Substring('studio_'.Length) })
+windeployqt --release --compiler-runtime --qmldir (Join-Path $root 'desktop/ui') --translations ($languages -join ",") $exe
 if ($LASTEXITCODE) { throw 'Qt deployment failed' }
 $null = New-Item -ItemType Directory -Force -Path $Output
 $archive = Join-Path (Resolve-Path $Output) 'Hue-Light-Studio-Windows-x64.zip'

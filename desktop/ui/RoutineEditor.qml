@@ -62,13 +62,19 @@ Dialog {
         endClock.text = end.currentIndex === 2 ? stored.close.slice(3) : "23:00";
         warning = "";
     }
+    function clockText(value) {
+        // The scheduler always takes ASCII HH:mm, including on Arabic keyboards.
+        return value.replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660));
+    }
     function save() {
+        const startTime = clockText(clock.text);
+        const endTime = clockText(endClock.text);
         let timeRe = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
         if (!nameBox.text.trim() || !days) {
             warning = qsTr("Enter a name and select at least one day.");
             return;
         }
-        if ((trigger.currentIndex === 0 && !timeRe.test(clock.text)) || (end.currentIndex === 2 && !timeRe.test(endClock.text))) {
+        if ((trigger.currentIndex === 0 && !timeRe.test(startTime)) || (end.currentIndex === 2 && !timeRe.test(endTime))) {
             warning = qsTr("Use a time in HH:mm format.");
             return;
         }
@@ -81,14 +87,14 @@ Dialog {
         let r = Object.assign({}, stored, {
             name: nameBox.text.trim(),
             mode: mode,
-            time: clock.text,
+            time: startTime,
             days: days,
             district: group === "fixed" ? "" : district,
             hint: group === "fixed" || !location ? "" : location.label,
             place: world && group === "prayer" ? ["aladhan", district.slice(4), methodId, asrSchool].join(":") : district || group === "fixed" ? "" : stored.place,
             light: lightModes[lights.currentIndex],
             value: lights.currentIndex === 0 ? 0 : lights.currentIndex === 3 ? effect.effectId : amount.value,
-            close: end.currentIndex === 0 ? "manual" : end.currentIndex === 1 ? "after:" + endMinutes.value : "at:" + endClock.text
+            close: end.currentIndex === 0 ? "manual" : end.currentIndex === 1 ? "after:" + endMinutes.value : "at:" + endTime
         });
         warning = "";
         host.change({
@@ -106,6 +112,7 @@ Dialog {
     header: Label {
         text: dlg.title
         leftPadding: 24
+        rightPadding: 24
         topPadding: 19
         bottomPadding: 12
         font.pixelSize: 23
@@ -222,12 +229,20 @@ Dialog {
                 Repeater {
                     model: [1, 2, 3, 4, 5, 6, 0]
                     delegate: Button {
+                        id: day
                         required property int modelData
                         Layout.fillWidth: true
                         implicitWidth: 44
                         checkable: true
                         checked: !!(dlg.days & (1 << modelData))
-                        text: Qt.locale(studio.language).standaloneDayName(modelData, Locale.ShortFormat)
+                        text: Qt.locale(languages.current).standaloneDayName(modelData, Locale.ShortFormat)
+                        contentItem: Label {
+                            text: day.text
+                            color: day.checked ? "#3d2b23" : "#655a64"
+                            font.weight: day.checked ? Font.DemiBold : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
                         onClicked: dlg.days = dlg.days ^ (1 << modelData)
                         background: Rectangle {
                             radius: 7

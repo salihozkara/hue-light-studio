@@ -10,12 +10,20 @@ ApplicationWindow {
     minimumWidth: 840
     minimumHeight: 630
     title: "Hue Light Studio"
+    locale: Qt.locale(languages.current)
+    readonly property bool rightToLeft: locale.textDirection === Qt.RightToLeft
+    LayoutMirroring.enabled: rightToLeft
+    LayoutMirroring.childrenInherit: true
     color: "#f8f6f2"
     FontLoader {
         id: studioFont
         source: "fonts/DM-Sans.ttf"
     }
-    font.family: studioFont.name
+    FontLoader {
+        id: arabicFont
+        source: "fonts/NotoSansArabic.ttf"
+    }
+    font.family: root.rightToLeft ? arabicFont.name : studioFont.name
     font.pixelSize: 14
     property int page: 0
     property var lamp: null
@@ -77,7 +85,7 @@ ApplicationWindow {
         studio.request(n, payload);
     }
     function issue(message, more) {
-        problem = message;
+        problem = Qt.binding(message);
         detail = more || "";
     }
     function refresh() {
@@ -94,7 +102,7 @@ ApplicationWindow {
                     reported = result;
                     problem = "";
                 } else
-                    issue(qsTr("Could not read the light. Check that it is powered and within range."), msg);
+                    issue(() => qsTr("Could not read the light. Check that it is powered and within range."), msg);
             }
         });
         lastRead = version;
@@ -129,7 +137,7 @@ ApplicationWindow {
                 reported = cmd.color ? preview(result, cmd, []) : result;
                 problem = "";
             } else {
-                issue(qsTr("The light could not confirm the change."), msg);
+                issue(() => qsTr("The light could not confirm the change."), msg);
             }
             inFlight = null;
             sending = false;
@@ -146,7 +154,7 @@ ApplicationWindow {
             if (ok)
                 rules = result || [];
             else
-                issue(qsTr("Could not load routines."), msg);
+                issue(() => qsTr("Could not load routines."), msg);
         });
     }
     function change(payload, done) {
@@ -161,7 +169,7 @@ ApplicationWindow {
                 if (done)
                     done();
             } else
-                issue(qsTr("Could not update the routine."), msg);
+                issue(() => qsTr("Could not update the routine."), msg);
         });
     }
     function openEditor(row) {
@@ -177,7 +185,7 @@ ApplicationWindow {
                 if (lamp)
                     refresh();
             } else
-                issue(qsTr("Could not read the selected device."), msg);
+                issue(() => qsTr("Could not read the selected device."), msg);
         });
         routines();
     }
@@ -185,7 +193,7 @@ ApplicationWindow {
         if (!row.next)
             return "—";
         let d = new Date(row.next);
-        return isNaN(d.getTime()) ? row.next : Qt.locale(studio.language).toString(d, "ddd, d MMM · HH:mm");
+        return isNaN(d.getTime()) ? row.next : Qt.locale(languages.current).toString(d, "ddd, d MMM · HH:mm");
     }
     function scan() {
         if (scanning)
@@ -199,9 +207,9 @@ ApplicationWindow {
                 found = result || [];
                 problem = "";
                 if (!found.length)
-                    issue(qsTr("No lights found. Open discovery in the Hue app and scan again."), "");
+                    issue(() => qsTr("No lights found. Open discovery in the Hue app and scan again."), "");
             } else
-                issue(qsTr("Bluetooth scan failed."), msg);
+                issue(() => qsTr("Bluetooth scan failed."), msg);
         });
     }
     function choose(d, pair) {
@@ -220,7 +228,7 @@ ApplicationWindow {
                 problem = "";
                 page = 0;
             } else
-                issue(qsTr("Could not connect. Check the system Bluetooth pairing."), msg);
+                issue(() => qsTr("Could not connect. Check the system Bluetooth pairing."), msg);
         });
     }
     Connections {
@@ -235,10 +243,11 @@ ApplicationWindow {
     Component.onCompleted: init()
     Rectangle {
         id: sidebar
+        objectName: "sidebar"
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: root.width < 980 ? 170 : 205
+        width: root.width < 980 ? 188 : 205
         color: "#f1ede8"
         Rectangle {
             anchors.right: parent.right
@@ -265,7 +274,8 @@ ApplicationWindow {
                 }
                 Label {
                     text: "Light Studio"
-                    font.pixelSize: 20
+                    font.family: studioFont.name
+                    font.pixelSize: root.width < 980 ? 16 : 20
                     font.weight: Font.DemiBold
                     color: "#302b36"
                 }
@@ -328,7 +338,8 @@ ApplicationWindow {
                         }
                         Label {
                             text: nav.modelData.s
-                            font.pixelSize: 15
+                            font.pixelSize: root.width < 980 ? 13 : 15
+                            elide: Text.ElideRight
                             font.weight: root.page === nav.index ? Font.DemiBold : Font.Normal
                             color: "#403947"
                             Layout.fillWidth: true
@@ -344,26 +355,15 @@ ApplicationWindow {
                 spacing: 8
                 Glyph {
                     glyph: "languages"
+                    visible: root.width >= 980
                     Layout.preferredWidth: 16
                     Layout.preferredHeight: 16
                 }
-                StudioCombo {
-                    id: language
-                    Accessible.name: qsTr("Language")
-                    textRole: "name"
-                    model: [
-                        {
-                            name: "English",
-                            key: "en"
-                        },
-                        {
-                            name: "Türkçe",
-                            key: "tr"
-                        }
-                    ]
-                    currentIndex: studio.language === "tr" ? 1 : 0
-                    onActivated: i => studio.language = model[i].key
+                LanguagePicker {
                     Layout.fillWidth: true
+                    Accessible.name: qsTr("Language")
+                    latinFamily: studioFont.name
+                    arabicFamily: arabicFont.name
                 }
             }
         }
@@ -462,7 +462,12 @@ ApplicationWindow {
         width: Math.min(root.width - 60, 520)
         title: qsTr("Details")
         modal: true
-        standardButtons: Dialog.Close
+        footer: DialogButtonBox {
+            StudioButton {
+                text: qsTr("Dismiss")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+        }
         Label {
             text: root.detail
             width: parent.width

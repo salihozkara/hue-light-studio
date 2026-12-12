@@ -11,7 +11,7 @@ ScrollView {
     function weekdays(n) {
         if (n === 127)
             return qsTr("Every day");
-        return [1, 2, 3, 4, 5, 6, 7].filter(i => n & (1 << (i % 7))).map(i => Qt.locale(studio.language).standaloneDayName(i % 7, Locale.ShortFormat)).join(" · ");
+        return [1, 2, 3, 4, 5, 6, 7].filter(i => n & (1 << (i % 7))).map(i => Qt.locale(languages.current).standaloneDayName(i % 7, Locale.ShortFormat)).join(" · ");
     }
     function light(r) {
         return r.light === "brightness" ? r.value + "%" : r.light === "effect" ? host.effects[r.value] : r.light === "fade-minutes" ? qsTr("Brighten over %1 min").arg(r.value) : qsTr("Last light setting");
@@ -65,6 +65,9 @@ ScrollView {
                             spacing: 2
                             Label {
                                 text: tile.modelData.name
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignLeft
+                                elide: Text.ElideRight
                                 font.pixelSize: 20
                                 font.weight: Font.DemiBold
                                 color: "#352e3b"
@@ -95,6 +98,8 @@ ScrollView {
                         Layout.fillWidth: true
                     }
                     Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
                         text: qsTr("Next start") + "   " + host.nextTime(tile.modelData)
                         color: "#775e50"
                         font.weight: Font.DemiBold
@@ -144,7 +149,16 @@ ScrollView {
         modal: true
         anchors.centerIn: Overlay.overlay
         title: qsTr("Delete routine?")
-        standardButtons: Dialog.Yes | Dialog.Cancel
+        footer: DialogButtonBox {
+            StudioButton {
+                text: qsTr("Cancel")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            StudioButton {
+                text: qsTr("Delete routine")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
         Label {
             text: view.deleting ? view.deleting.name : ""
         }

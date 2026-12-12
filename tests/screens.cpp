@@ -1,28 +1,26 @@
+#include "languages.h"
 #include "lightart.h"
 #include <QDebug>
 #include <QDir>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QImage>
+#include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QTimer>
-#include <QTranslator>
 class Fixture final : public QObject {
   Q_OBJECT
-  Q_PROPERTY(
-      QString language READ language WRITE setLanguage NOTIFY languageChanged)
   Q_PROPERTY(int prayerPreference MEMBER preference NOTIFY preferenceChanged)
   Q_PROPERTY(QVariantMap homeLocation MEMBER location NOTIFY homeChanged)
 public:
   int preference = -1;
   QVariantMap location;
-  QQmlApplicationEngine *engine = nullptr;
-  QTranslator translator;
-  QString locale = "en";
   int pending = 0;
   QVariantMap command;
   QVariantMap status{{"on", true},
@@ -39,20 +37,6 @@ public:
       status.insert(state);
     emit reply(ticket, ok, status,
                ok ? QString() : QStringLiteral("test write rejected"));
-  }
-  QString language() const { return locale; }
-  void setLanguage(const QString &v) {
-    if (v == locale)
-      return;
-    if (v == "tr") {
-      if (!translator.load(QStringLiteral(STUDIO_QM)))
-        qFatal("Turkish catalogue missing");
-      QCoreApplication::installTranslator(&translator);
-    } else
-      QCoreApplication::removeTranslator(&translator);
-    locale = v;
-    engine->retranslate();
-    emit languageChanged();
   }
   Q_INVOKABLE void request(int ticket, const QVariantMap &request) {
     QVariant result;
@@ -85,7 +69,6 @@ public:
     });
   }
 signals:
-  void languageChanged();
   void preferenceChanged();
   void homeChanged();
   void reply(int ticket, bool ok, const QVariant &result,
@@ -177,13 +160,91 @@ static void checkColor(QQuickWindow *window, Fixture &fixture,
   expect("#77a8df");
 }
 
+static void checkLanguages(QQuickWindow *window, Languages &languages,
+                           QSettings &settings, const QString &path) {
+  auto *picker = item(window->contentItem(), "languagePicker");
+  auto *sidebar = item(window->contentItem(), "sidebar");
+  const auto codes = languages.codes();
+  if (!picker || !sidebar || picker->property("count").toInt() != codes.size())
+    qFatal("Language menu does not match the catalogues");
+  const QStringList required{"ar", "de", "en",    "es", "fr",
+                             "it", "nl", "pt_BR", "tr"};
+  for (const auto &code : required)
+    if (!codes.contains(code))
+      qFatal("Missing language %s", qPrintable(code));
+  for (const auto &code : codes) {
+    const int index = codes.indexOf(code);
+    if (!QMetaObject::invokeMethod(picker, "activated", Q_ARG(int, index)))
+      qFatal("Could not select a language");
+    QCoreApplication::processEvents();
+    const auto title = QCoreApplication::translate("Main", "Light overview");
+    const bool rtl = QLocale(code).textDirection() == Qt::RightToLeft;
+    if (languages.current() != code ||
+        settings.value("language").toString() != code ||
+        picker->property("currentIndex").toInt() != index ||
+        picker->property("displayText").toString().isEmpty() ||
+        !label(window, title) || (code != "en" && title == "Light overview") ||
+        window->property("rightToLeft").toBool() != rtl ||
+        (sidebar->x() > window->width() / 2) != rtl)
+      qFatal("Language change failed for %s (%s, sidebar %g)", qPrintable(code),
+             qPrintable(title), double(sidebar->x()));
+    if (!path.isEmpty()) {
+      if (!window->grabWindow().save(path + "/" + code + ".png"))
+        qFatal("Unable to capture the localized overview");
+      for (int page : {1, 2, 3}) {
+        window->setProperty("page", page);
+        QCoreApplication::processEvents();
+        if (!window->grabWindow().save(path + "/" + code + "-" +
+                                       QString::number(page) + ".png"))
+          qFatal("Unable to capture the localized screen");
+      }
+      window->setProperty("page", 0);
+      if (code == "tr" || code == "ar") {
+        auto *popup = picker->property("popup").value<QObject *>();
+        if (!popup || !QMetaObject::invokeMethod(popup, "open"))
+          qFatal("Could not open the language selector");
+        QCoreApplication::processEvents();
+        window->grabWindow().save(path + "/" + code + "-menu.png");
+        QMetaObject::invokeMethod(popup, "close");
+      }
+      window->resize(840, 630);
+      QCoreApplication::processEvents();
+      window->grabWindow().save(path + "/" + code + "-small.png");
+      QMetaObject::invokeMethod(window, "openEditor",
+                                Q_ARG(QVariant, QVariant()));
+      QCoreApplication::processEvents();
+      window->grabWindow().save(path + "/" + code + "-editor.png");
+      QMetaObject::invokeMethod(window->findChild<QObject *>("routineEditor"),
+                                "close");
+      window->resize(1140, 790);
+      QCoreApplication::processEvents();
+    }
+  }
+  languages.setCurrent("en");
+  languages.setCurrent("unknown");
+  if (languages.current() != "en" ||
+      settings.value("language").toString() != "en" ||
+      !label(window, "Light overview"))
+    qFatal("Invalid selection changed the language");
+}
+
 int main(int argc, char **argv) {
   QGuiApplication app(argc, argv);
   QQuickStyle::setStyle("Basic");
+  QTemporaryDir profile;
+  if (!profile.isValid())
+    qFatal("Could not create the test profile");
+  QSettings settings(profile.filePath("language.ini"), QSettings::IniFormat);
+  settings.setValue("language", "tr");
   Fixture fixture;
   QQmlApplicationEngine engine;
   LightArt::install(engine, QStringLiteral(STUDIO_UI));
-  fixture.engine = &engine;
+  auto *languages =
+      new Languages(engine, settings, QStringLiteral(STUDIO_QM_DIR));
+  if (languages->current() != "tr")
+    qFatal("Saved language was not restored");
+  languages->setCurrent("en");
+  engine.rootContext()->setContextProperty("languages", languages);
   engine.rootContext()->setContextProperty("studio", &fixture);
   engine.load(QUrl::fromLocalFile(QStringLiteral(STUDIO_UI "/Main.qml")));
   if (engine.rootObjects().isEmpty())
@@ -201,8 +262,13 @@ int main(int argc, char **argv) {
       if (image.isNull() || !image.save(path + "/overview.png"))
         qFatal("Unable to capture the overview");
     }
+    checkLanguages(window, *languages, settings, path);
     checkColor(window, fixture, path);
-    fixture.setLanguage("tr");
+    languages->setCurrent("tr");
+    if (window->property("problem").toString() !=
+        QCoreApplication::translate("Main",
+                                    "The light could not confirm the change."))
+      qFatal("Existing error did not retranslate");
     if (!label(window, QString::fromUtf8("Lamba kontrolü")))
       qFatal("Live translation failed");
     window->setProperty("page", 1);
@@ -218,6 +284,13 @@ int main(int argc, char **argv) {
     if (!editor || !groups || !prayers ||
         groups->property("count").toInt() != 3)
       qFatal("New installations should show three trigger choices");
+    QVariant time;
+    if (!QMetaObject::invokeMethod(
+            editor, "clockText", Q_RETURN_ARG(QVariant, time),
+            Q_ARG(QVariant,
+                  QVariant(QString::fromUtf8("\u0660\u0666:\u0664\u0660")))) ||
+        time.toString() != "06:40")
+      qFatal("Arabic time input did not convert to scheduler format");
     fixture.setProperty("prayerPreference", 1);
     if (groups->property("count").toInt() != 4)
       qFatal("Expected one prayer group");
@@ -259,7 +332,7 @@ int main(int argc, char **argv) {
     window->setProperty("page", 2);
     if (!label(window, QString::fromUtf8("Yakındakileri tara")))
       qFatal("Device setup missing");
-    fixture.setLanguage("en");
+    languages->setCurrent("en");
     if (!label(window, "Scan nearby"))
       qFatal("Return to English failed");
     // The visible control changes immediately, then reverts on a rejected GATT

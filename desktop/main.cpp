@@ -1,4 +1,5 @@
 #include "bridge.h"
+#include "languages.h"
 #include "lightart.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -14,9 +15,13 @@ int main(int argc, char **argv) {
                        qEnvironmentVariable("HUE_STUDIO_SETTINGS_DIR"));
   }
   QQuickStyle::setStyle("Basic");
+  QSettings settings;
+  Bridge bridge;
   QQmlApplicationEngine engine;
   LightArt::install(engine, QStringLiteral(":/studio"));
-  Bridge bridge(&engine);
+  auto *languages =
+      new Languages(engine, settings, QStringLiteral(":/translations"));
+  engine.rootContext()->setContextProperty("languages", languages);
   engine.rootContext()->setContextProperty("studio", &bridge);
   engine.load(QUrl("qrc:/studio/Main.qml"));
   if (engine.rootObjects().isEmpty())

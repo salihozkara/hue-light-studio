@@ -4,8 +4,8 @@ import QtQuick.Controls
 ComboBox {
     id: combo
     implicitHeight: 39
-    leftPadding: 13
-    rightPadding: 31
+    leftPadding: mirrored ? 31 : 13
+    rightPadding: mirrored ? 13 : 31
     font.pixelSize: 14
     hoverEnabled: true
     contentItem: Text {
@@ -20,7 +20,7 @@ ComboBox {
         rotation: combo.popup.visible ? -90 : 90
         width: 14
         height: 14
-        x: combo.width - width - 11
+        x: combo.mirrored ? 11 : combo.width - width - 11
         y: (combo.height - height) / 2
     }
     background: Rectangle {

@@ -1,8 +1,12 @@
 # Hue Light Studio
 
-A desktop controller for Philips Hue Go over Bluetooth Low Energy. The Qt 6 Quick Controls interface is available in English and Turkish. A Rust engine handles light commands and schedules. The app connects for a command, verifies the response and releases the connection. No Hue Bridge or account is required.
+A desktop controller for Philips Hue Go over Bluetooth Low Energy. The Qt 6 Quick Controls interface supports nine languages. A Rust engine handles light commands and schedules. The app connects for a command, verifies the response and releases the connection. No Hue Bridge or account is required.
 
 ![Light overview](docs/overview.png)
+
+## Language
+
+Select a language at the bottom of the sidebar. The interface changes immediately and remembers the selection on this computer. English, Turkish, Arabic, Dutch, French, German, Italian, Brazilian Portuguese and Spanish are available offline. Arabic uses a right-to-left layout and accepts Arabic-Indic digits for routine times. Language selection leaves your routines, location and time zone unchanged.
 
 ## Connect a light
 
@@ -49,9 +53,9 @@ The GUI and its companion `lumen-engine` must stay together. CMake installs both
 
 ## Source layout
 
-- `desktop/ui` contains the Qt Quick screens. English source strings use Qt Linguist. Turkish translations live in `desktop/i18n/studio_tr.ts`.
+- `desktop/ui` contains the Qt Quick screens. English source strings use Qt Linguist. Add a `desktop/i18n/studio_<locale>.ts` file with `lupdate desktop/ui -extensions qml -locations none -source-language en_US -target-language <locale> -ts desktop/i18n/studio_<locale>.ts`, then translate it in Qt Linguist. CMake discovers the catalogues and embeds them in the app. The catalogue test checks coverage and placeholders.
 - `desktop/bridge.cpp` runs bounded asynchronous requests against the packaged Rust executable.
 - `engine/src` contains packet encoding, BLE backends, calendar parsing and scheduling. `engine/platform` contains the Windows Task Scheduler adapter.
-- `data` contains the bundled district catalogue. Third-party notices are in `licenses`.
+- `data` contains the bundled district catalogue. Third-party notices are in `licenses`, including the licences for DM Sans and [Noto Sans Arabic](https://github.com/google/fonts/tree/main/ofl/notosansarabic).
 
 Philips Hue is a trademark of its owner. This is an independent project.
