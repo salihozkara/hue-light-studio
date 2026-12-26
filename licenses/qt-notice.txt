@@ -1,7 +1,26 @@
-Hue Light Studio dynamically links Qt. Bundled Qt 6.8.3 libraries remain
-separate and replaceable. Qt is licensed by The Qt Company and other
-contributors. The open-source distribution and corresponding source archives
-are available at https://download.qt.io/archive/qt/6.8/6.8.3/single/ .
-See LGPL-3.0.txt and GPL-3.0.txt for the license texts. Linux system Qt
-packages are maintained by the distribution. The program does not restrict
-reverse engineering for debugging changes to those libraries.
+Qt libraries in Hue Light Studio
+
+The Windows and macOS packages dynamically link unmodified Qt 6.8.3
+libraries provided by The Qt Company Ltd. and contributors. Qt Base,
+Qt Declarative and Qt SVG are used under the GNU Lesser General Public
+License version 3. The source packages include platform-specific third-party
+components. See LGPL-3.0.txt, GPL-3.0.txt and qt-third-party.txt.
+Ubuntu uses the distribution's separately installed system libraries.
+Portions of this software are copyright © 2024 The FreeType Project
+(https://www.freetype.org/). All rights reserved.
+
+Source and replacement
+
+Obtain the complete corresponding source for Qt 6.8.3 at no charge:
+https://download.qt.io/archive/qt/6.8/6.8.3/single/qt-everywhere-src-6.8.3.tar.xz
+https://download.qt.io/archive/qt/6.8/6.8.3/single/qt-everywhere-src-6.8.3.zip
+The individual module links and checksums are in qt-third-party.txt.
+
+You may replace these shared libraries with interface-compatible versions
+and reverse engineer this application for debugging such modifications.
+Keep a copy of the original installation. Quit the application and replace
+the corresponding DLLs or frameworks, including any matching Qt plugins,
+in a separate copy. On macOS the application bundle may need to be signed
+again after changes. Alternatively, build the application from its source
+with CMAKE_PREFIX_PATH pointing to the modified Qt installation. The
+repository README includes build and test commands.

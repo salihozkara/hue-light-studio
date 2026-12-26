@@ -120,6 +120,10 @@ ScrollView {
                     color: "#cdbecb"
                     font.pixelSize: 14
                 }
+                SunsetCredit {
+                    visible: !!host.upcoming && host.upcoming.rule.mode === "sunset"
+                    ink: "#eadce1"
+                }
                 StudioButton {
                     Layout.topMargin: 13
                     kind: "primary"

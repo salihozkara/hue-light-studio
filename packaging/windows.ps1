@@ -6,7 +6,10 @@ $stage = Join-Path $work 'bin'
 $null = New-Item -ItemType Directory -Path $stage
 Copy-Item -LiteralPath (Join-Path $Build 'Hue Light Studio.exe'),(Join-Path $Build 'lumen-engine.exe') -Destination $stage
 Copy-Item -LiteralPath (Join-Path $root 'licenses') -Destination $stage -Recurse
-Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $stage
+Copy-Item -LiteralPath (Join-Path $root 'docs') -Destination $stage -Recurse
+foreach ($file in 'LICENSE', 'README.md', 'README.tr.md', 'CONTRIBUTING.md', 'CONTRIBUTING.tr.md') {
+    Copy-Item -LiteralPath (Join-Path $root $file) -Destination $stage
+}
 $exe = Join-Path $stage 'Hue Light Studio.exe'
 $languages = @('en') + @(Get-ChildItem -LiteralPath (Join-Path $root 'desktop/i18n') -Filter 'studio_*.ts' -File | ForEach-Object { $_.BaseName.Substring('studio_'.Length) })
 $runtime = '--compiler-runtime'

@@ -196,6 +196,10 @@ Dialog {
                     Layout.fillWidth: true
                     onPicked: place => dlg.location = place
                 }
+                SunsetCredit {
+                    objectName: "editorSunsetCredit"
+                    visible: dlg.group === "sunset"
+                }
                 Label {
                     visible: dlg.group === "prayer" && !!dlg.location
                     text: dlg.world ? qsTr("AlAdhan calculates this calendar for the selected city. A first download needs internet.") : qsTr("Source: Diyanet district calendar")

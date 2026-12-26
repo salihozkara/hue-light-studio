@@ -8,7 +8,10 @@ install -m755 "$build/Hue Light Studio" "$stage/usr/lib/hue-light-studio/hue-lig
 install -m755 "$build/lumen-engine" "$stage/usr/lib/hue-light-studio/lumen-engine"
 install -m644 packaging/hue-light-studio.desktop "$stage/usr/share/applications/"
 install -m644 desktop/ui/mark.svg "$stage/usr/share/icons/hicolor/scalable/apps/hue-light-studio.svg"
-cp licenses/* "$stage/usr/share/doc/hue-light-studio/"
+install -m644 LICENSE "$stage/usr/share/doc/hue-light-studio/copyright"
+manual="$stage/usr/share/doc/hue-light-studio"
+cp LICENSE README*.md CONTRIBUTING*.md "$manual/"
+cp -R docs licenses "$manual/"
 cat > "$stage/DEBIAN/control" <<EOF
 Package: hue-light-studio
 Version: $(cat "$build/version.txt")

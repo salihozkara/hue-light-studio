@@ -1,5 +1,7 @@
 # Test and release checklist
 
+[English README](../README.md) · [Türkçe](testing.tr.md)
+
 Use a separate build tree and temporary profiles. The automated tests never pair a light or register live tasks. The environment variables `HUE_GO_DATA_DIR` and `HUE_STUDIO_SETTINGS_DIR` isolate files and preferences. They do not redirect the operating system scheduler. Use fixtures for scheduling.
 
 ## Coverage
@@ -10,6 +12,8 @@ Use a separate build tree and temporary profiles. The automated tests never pair
 - `bridge` launches the real packaged engine from Qt using a temporary device file. `engine-rpc` exercises the JSON boundary and read-only plans.
 - `task-targets` uses synthetic Windows task objects. `app-start` loads the embedded screens and reads an empty profile through the engine.
 - `tests/contract/upgrade.ps1` rehearses a managed install, replacement and restore using the Windows package. Use a unique temporary location with enough space for multiple copies.
+
+Check the Open-Meteo and CC BY links on sunset routines and their preview. Fixed times should not show these links. Run `python scripts/rust_notices.py --check` and `python tests/contract/distribution.py` before packaging.
 
 ## Package checks in the Desktop workflow
 

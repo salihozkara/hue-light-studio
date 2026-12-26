@@ -10,7 +10,12 @@ macdeployqt "$app" "-qmldir=$(pwd)/desktop/ui" -always-overwrite -appstore-compl
 # Qt Quick pulls in optional SQL drivers. Do not ship a driver that needs the Mimer client.
 rm -f "$app/Contents/PlugIns/sqldrivers/libqsqlmimer.dylib"
 mkdir -p "$app/Contents/Resources/notices"
-cp licenses/* "$app/Contents/Resources/notices/"
+cp LICENSE licenses/* "$app/Contents/Resources/notices/"
+manual="$app/Contents/Resources/manual"
+mkdir -p "$manual"
+cp LICENSE README*.md CONTRIBUTING*.md "$manual/"
+cp -R docs "$manual/"
+ln -s ../notices "$manual/licenses"
 codesign --force --deep --sign - "$app"
 base="$out/Hue-Light-Studio-macOS-$(uname -m)"
 ditto -c -k --keepParent "$app" "$base.zip"

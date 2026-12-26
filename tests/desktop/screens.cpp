@@ -409,10 +409,20 @@ int main(int argc, char **argv) {
         !editor->property("world").toBool())
       qFatal("New routine did not pick up the default city and explicit "
              "preference");
+    auto *credit = editor->findChild<QObject *>("editorSunsetCredit");
+    if (!credit || credit->property("visible").toBool())
+      qFatal("Fixed times should not show weather attribution");
+    editor->setProperty("group", "sunset");
+    if (!credit->property("visible").toBool() || !label(window, "Open-Meteo") ||
+        !label(window, "CC BY 4.0"))
+      qFatal("Sunset attribution is missing");
     click("previewRoutine");
     auto *week = editor->findChild<QObject *>("weeklyPlan");
     if (!week || !week->property("visible").toBool() || !label(window, "07:00"))
       qFatal("Weekly plan was not shown");
+    auto *source = week->findChild<QObject *>("weeklySunsetCredit");
+    if (!source || !source->property("visible").toBool())
+      qFatal("Weekly sunset preview should credit the data provider");
     capture("tr-week");
     QMetaObject::invokeMethod(week, "close");
     QMetaObject::invokeMethod(editor, "close");

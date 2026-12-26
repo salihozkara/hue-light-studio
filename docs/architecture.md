@@ -1,5 +1,7 @@
 # Architecture
 
+[English README](../README.md) · [Türkçe](architecture.tr.md)
+
 One Qt Quick application and one Rust package ship together. The executable next to the GUI serves one request at a time over standard input and output. The operating system can also invoke it directly when the window is closed.
 
 ## Boundaries
@@ -36,4 +38,4 @@ A scene applies brightness and a colour mode during one short connection. An eff
 
 Qt preferences store the language, theme, location, prayer visibility, recent device names and identifiers, and scenes. The export is deliberately limited to a subset listed in the README. Rust stores device selection, attempt records, scheduler data, diagnostics and calendar caches in the user profile.
 
-Normal light control, fixed time and local sunrise calculations require no network service. Calendar requests may disclose a selected district or coordinates to the provider. The README describes each provider. Hardware identifiers and full task paths do not belong in UI labels or public fixtures.
+Normal light control, fixed time and local sunrise calculations require no network service. Calendar requests may disclose a selected district or coordinates to the provider. The [user guide](guide.md#calendars-and-privacy) describes each provider. Hardware identifiers and full task paths do not belong in UI labels or public fixtures.

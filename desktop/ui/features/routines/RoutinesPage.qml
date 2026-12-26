@@ -124,6 +124,9 @@ ScrollView {
                         color: Theme.note
                         font.weight: Font.DemiBold
                     }
+                    SunsetCredit {
+                        visible: tile.modelData.mode === "sunset" && !!tile.modelData.next
+                    }
                     Label {
                         Layout.fillWidth: true
                         visible: text.length > 0

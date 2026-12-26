@@ -15,6 +15,7 @@ Dialog {
     title: qsTr("Next 7 days")
     property var rows: []
     property int generation: 0
+    property bool sunset: false
     property bool loading: false
     property string failure: ""
     onClosed: ++generation
@@ -27,6 +28,7 @@ Dialog {
                     upcoming: r.upcoming || [],
                     nextOff: r.nextOff || null
                 }));
+        sunset = rule.mode === "sunset";
         rows = [];
         loading = true;
         failure = "";
@@ -74,6 +76,10 @@ Dialog {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 color: Theme.muted
+            }
+            SunsetCredit {
+                objectName: "weeklySunsetCredit"
+                visible: plan.sunset && plan.rows.length > 0
             }
             BusyIndicator {
                 running: plan.loading

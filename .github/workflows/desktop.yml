@@ -36,6 +36,11 @@ jobs:
           cargo fmt --all --check
           cargo clippy --release --locked --all-targets -- -D warnings
           cargo test --release --locked
+      - name: Verify dependency notices and documentation
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/rust_notices.py --check
+          python3 tests/contract/distribution.py
       - name: Build desktop and engine
         run: |
           cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -46,16 +51,21 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           ./packaging/windows.ps1 -Installer
+          python tests/contract/distribution.py dist/Hue-Light-Studio-Windows-x64.zip
+          if ($LASTEXITCODE) { throw "Missing distribution files" }
           ./tests/contract/setup.ps1 -Package ./dist/Hue-Light-Studio-Windows-x64-Setup.exe
           ./tests/contract/upgrade.ps1 -Package ./dist/Hue-Light-Studio-Windows-x64.zip
       - name: Package macOS
         if: runner.os == 'macOS'
-        run: sh packaging/macos.sh
+        run: |
+          sh packaging/macos.sh
+          python3 tests/contract/distribution.py dist/*.zip
       - name: Package Ubuntu
         if: runner.os == 'Linux'
         run: |
           sh packaging/linux.sh
           sudo apt-get install -y ./dist/*.deb
+          python3 tests/contract/distribution.py /usr/share/doc/hue-light-studio
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/hue-light-studio/hue-light-studio --smoke-test
       - uses: actions/upload-artifact@v4
         with:
