@@ -21,6 +21,12 @@ Gün batımı rutininde ve önizlemesinde Open-Meteo ile CC BY bağlantıların�
 - Intel ve Apple Silicon disk imajları ayrı üretilir. Her makine kendi imajını doğrular, salt okunur bağlar, Uygulamalar bağlantısını ve imzayı kontrol eder, ardından uygulamayı açar.
 - Ubuntu DEB paketini APT ile kurup çalıştırır.
 
+## Sürüm hazırlığı
+
+Push ve pull request işlemlerinde paketler üretilip sınanır. Geçici bir kopya indirmek için **Desktop** iş akışını **artifact** seçimiyle elle çalıştır. Bu dosyalar bir gün saklanır.
+
+Sürüm için önce `main` dalındaki commit’in tam SHA değerini hedefleyen bir `vX.Y.Z` taslağı oluştur. Sürüm `engine/Cargo.toml` ile aynı olmalı. Bu dalda **Desktop** iş akışını **draft** seçimiyle başlat. Yalnızca bu elle başlatılan iş eşleşen taslağa dosya yükleyebilir. Eski dosyaların üzerine yazmaz ve sürümü yayımlamaz. Dört hedefi ve yüklenen dosyaları doğrula, SHA256SUMS.txt dosyasını ekle, incelemeden sonra yayımla.
+
 ## Dağıtım öncesi
 
 1. Her platformda testleri çalıştır. Kurulu programı geliştirme kütüphaneleri olmadan aç. Sürümleri `engine/Cargo.toml` ile karşılaştır.

@@ -21,6 +21,12 @@ Check the Open-Meteo and CC BY links on sunset routines and their preview. Fixed
 - Apple silicon and Intel builds create separate disk images. Each runner verifies the image, mounts it read-only, checks the Applications link and bundle signature, and starts the app from the image.
 - Ubuntu installs the DEB with APT and starts the installed executable.
 
+## Staging a release
+
+Pushes and pull requests build and test the packages without retaining installers. To download a temporary CI bundle, run **Desktop** manually with **artifact**. These files expire after one day.
+
+For a release, first create a draft named `vX.Y.Z` targeting the full commit SHA of `main`. The version must match `engine/Cargo.toml`. Run **Desktop** on that branch and select **draft**. Only this manual job can upload to the matching draft. It leaves existing assets intact and never publishes. Check the four jobs, verify each uploaded file, attach SHA256SUMS.txt and publish after review.
+
 ## Before distributing
 
 1. Run all tests on Windows, macOS and Linux. Confirm the installed GUI starts without development libraries on PATH. Check the version in `engine/Cargo.toml`, the package labels and the displayed bundle version.
